@@ -1354,8 +1354,6 @@ html[data-theme="dark"] #pre-rounds-panel .pre-rounds-sheet { border-color: #aeb
 .an-chip:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 .an-chip[data-s="1"] { color: #fff; background: var(--accent); border-color: var(--accent); font-weight: 600; }
 html[data-theme="dark"] .an-chip[data-s="1"] { color: #0b1221; }
-.an-chip.an-med-label { color: var(--med-ink); background: var(--med-bg); border-color: var(--med-border); }
-.an-chip.an-med-label[data-s="1"] { color: var(--med-ink); background: var(--med-bg); border-color: var(--med-border); box-shadow: inset 0 0 0 1px var(--med-border); font-weight: 800; }
 .an-med-induction { --med-ink: #5b4300; --med-bg: #fff3b0; --med-border: #d7ad00; }
 .an-med-opioid { --med-ink: #123d72; --med-bg: #dbeafe; --med-border: #3b82f6; }
 .an-med-nmb { --med-ink: #7f1d1d; --med-bg: #fee2e2; --med-border: #ef4444; }
@@ -1364,14 +1362,18 @@ html[data-theme="dark"] .an-chip[data-s="1"] { color: #0b1221; }
 .an-med-antiemetic { --med-ink: #14532d; --med-bg: #dcfce7; --med-border: #22c55e; }
 .an-med-anticholinergic { --med-ink: #374151; --med-bg: #e5e7eb; --med-border: #6b7280; }
 .an-med-other { --med-ink: #334155; --med-bg: #f8fafc; --med-border: #94a3b8; }
+.an-chip.an-med-label { color: var(--med-ink); background: var(--med-bg); border-color: var(--med-border); border-left-width: 3px; }
+.an-chip.an-med-label[data-s="1"] { color: var(--med-ink); background: var(--med-bg); border-color: var(--med-border); box-shadow: inset 0 0 0 1px var(--med-border); font-weight: 800; }
 .an-med-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 8px; margin: 3px 0 7px; color: var(--muted); font-size: 10px; }
 .an-med-legend-label { flex: 0 0 100%; font-weight: 700; }
 .an-med-key { display: inline-flex; align-items: center; gap: 3px; white-space: nowrap; }
 .an-med-swatch { display: inline-block; width: 9px; height: 9px; border: 1px solid var(--med-border); background: var(--med-bg); }
-.an-tri .an-chip[data-s="1"]::after { content: " · continue"; font-weight: 400; }
-.an-tri .an-chip[data-s="2"] { color: #78350f; background: #fde68a; border-color: #f59e0b; font-weight: 600; }
-.an-tri .an-chip[data-s="2"]::after { content: " · HOLD"; }
-html[data-theme="dark"] .an-tri .an-chip[data-s="2"] { color: #fde68a; background: rgba(245, 158, 11, .22); }
+.an-plan > .an-med-legend { gap: 2px 7px; margin: 0; padding: 2px 6px; color: #465e6e; background: #f3f7fa; border-bottom: 1px solid #d5dee5; font-size: .66em; }
+.an-plan .an-med-legend-label { display: none; }
+.an-plan .an-med-key { gap: 2px; }
+.an-plan .an-med-swatch { width: 7px; height: 7px; }
+.an-med-tag { display: inline-block; padding: 1px 4px; color: var(--med-ink); background: var(--med-bg); border: 1px solid var(--med-border); border-left-width: 3px; border-radius: 2px; font-weight: 700; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+.an-med-tag + .an-med-tag { margin-left: 2px; }
 .an-quick { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 6px; }
 .an-quick-btn { border-style: dashed; }
 .an-check { display: flex; gap: 6px; align-items: flex-start; font-size: 12px; color: var(--muted); }
@@ -1401,15 +1403,15 @@ html[data-theme="dark"] .an-labgrid input[data-flag="lo"] { color: #93c5fd; back
 
 /* printable assessment sheet */
 .an-scale { width: 7.9in; transform-origin: top left; }
-.an-sheet { display: flex; flex-direction: column; box-sizing: border-box; width: 7.9in; min-height: 10in; color: #172536; background: #fff; border: 1px solid #94a3b8; font: 8.5pt/1.25 Arial, Helvetica, sans-serif; }
-.an-sheet.an-compact { font-size: 7.5pt; }
+.an-sheet { display: flex; flex-direction: column; box-sizing: border-box; width: 7.9in; min-height: 10in; color: #172536; background: #fff; border: 1px solid #94a3b8; font: 8pt/1.15 Arial, Helvetica, sans-serif; }
+.an-sheet.an-compact { font-size: 7.2pt; }
 .an-sheet * { box-sizing: border-box; }
-.an-sheet h5 { display: flex; align-items: center; gap: 6px; margin: 0 0 5px; color: #17364b; font-size: 1em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.an-sheet h5 { display: flex; align-items: center; gap: 4px; margin: 0 0 3px; color: #17364b; font-size: 1em; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
 .an-sheet h5::after { content: ""; height: 1px; flex: 1; background: #cbd5e1; }
-.an-hero { display: grid; grid-template-columns: minmax(0, 1fr) 62px; gap: 8px; align-items: stretch; padding: 6px 9px; color: #fff; background: #132d40; border-bottom: 3px solid #18a999; }
+.an-hero { display: grid; grid-template-columns: minmax(0, 1fr) 52px; gap: 6px; align-items: stretch; padding: 4px 7px; color: #fff; background: #132d40; border-bottom: 2px solid #18a999; }
 .an-kicker { margin-bottom: 2px; color: #73e0d1; font-size: .74em; font-weight: 800; letter-spacing: .14em; text-transform: uppercase; }
 .an-hero .an-meta-label { color: #b9d1db; }
-.an-patient-name { font-size: 1.5em; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
+.an-patient-name { font-size: 1.35em; font-weight: 800; line-height: 1.05; letter-spacing: -.02em; overflow-wrap: anywhere; }
 .an-patient-id { color: #c2d4df; font-size: .9em; font-weight: 500; letter-spacing: .02em; }
 .an-procedure { margin-top: 3px; color: #edf5f8; font-size: 1.06em; font-weight: 700; overflow-wrap: anywhere; }
 .an-asa { display: grid; align-content: center; justify-items: center; min-width: 0; padding: 4px; color: #132d40; background: #fff; text-align: center; }
@@ -1418,47 +1420,51 @@ html[data-theme="dark"] .an-labgrid input[data-flag="lo"] { color: #93c5fd; back
 .an-asa span { margin-top: 2px; color: #a53b32; font-size: .65em; font-weight: 900; letter-spacing: .06em; }
 .an-asa:not(.an-emergency) span { display: none; }
 .an-meta { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); border-bottom: 1px solid #cbd5e1; background: #f3f7fa; }
-.an-meta-item { min-width: 0; padding: 3px 5px; border-right: 1px solid #d5dee6; border-bottom: 1px solid #d5dee6; }
+.an-meta-item { min-width: 0; padding: 2px 4px; border-right: 1px solid #d5dee6; border-bottom: 1px solid #d5dee6; }
 .an-meta-item:nth-child(6n) { border-right: 0; }
-.an-meta-label { display: block; margin-bottom: 1px; color: #566d7c; font-size: .7em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.an-meta-label { display: block; margin-bottom: 0; color: #566d7c; font-size: .7em; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
 .an-meta-value { min-height: 1.25em; font-weight: 700; overflow-wrap: anywhere; }
 .an-write-line { display: inline-block; width: min(100%, 145px); height: .95em; border-bottom: 1px solid #8797a4; vertical-align: baseline; }
 .an-write-line.an-fill { width: 100%; }
-.an-allergy { display: flex; align-items: baseline; gap: 6px; min-height: 1.55em; padding: 3px 7px; color: #46380c; background: #fff7db; border-bottom: 1px solid #e5cb75; }
+.an-allergy { display: flex; align-items: baseline; gap: 5px; min-height: 1.35em; padding: 2px 6px; color: #46380c; background: #fff7db; border-bottom: 1px solid #e5cb75; }
 .an-allergy b { flex: 0 0 auto; color: #795b00; font-size: .8em; letter-spacing: .08em; }
 .an-allergy.an-latex { color: #7d2424; background: #fff0ef; border-color: #e7aaa5; }
 .an-allergy.an-latex b { color: #a52c2c; }
-.an-plan { margin: 5px 7px 5px; border: 1px solid #a9bfcc; border-top: 3px solid #168e88; }
-.an-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 3px 7px; color: #fff; background: #173d50; }
+.an-plan { margin: 3px 6px; border: 1px solid #a9bfcc; border-top: 2px solid #168e88; }
+.an-plan-head { display: flex; align-items: center; justify-content: space-between; gap: 6px; padding: 2px 6px; color: #fff; background: #173d50; }
 .an-plan-head h5 { flex: 1; margin: 0; color: #fff; }
 .an-plan-head h5::after { background: rgba(255,255,255,.28); }
 .an-plan-head span { color: #b9d1db; font-size: .72em; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; }
-.an-plan-primary { display: grid; grid-template-columns: 1.25fr 1fr 1fr; }
-.an-plan-focus { min-width: 0; min-height: 2.8em; padding: 3px 6px; border-right: 1px solid #c7d5dc; border-bottom: 1px solid #c7d5dc; }
-.an-plan-focus:last-child { border-right: 0; }
-.an-plan-focus span, .an-plan-detail span { display: block; margin-bottom: 2px; color: #526a78; font-size: .73em; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
-.an-plan-focus strong { display: block; font-size: 1.12em; line-height: 1.25; overflow-wrap: anywhere; }
-.an-plan-details { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.an-plan-detail { min-width: 0; min-height: 1.9em; padding: 2px 6px; border-right: 1px solid #e0e7eb; border-bottom: 1px solid #e0e7eb; overflow-wrap: anywhere; }
-.an-plan-detail:nth-child(even) { border-right: 0; }
-.an-plan-detail span { display: inline; margin: 0 4px 0 0; }
-.an-plan-detail .an-med-tag { display: inline-block; margin: 1px 2px 1px 0; padding: 0 3px; color: var(--med-ink); background: var(--med-bg); border: 1px solid var(--med-border); border-radius: 2px; font-size: .92em; font-weight: 700; line-height: 1.25; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-.an-plan > .an-med-legend { gap: 2px 7px; margin: 0; padding: 2px 6px; color: #465e6e; background: #f3f7fa; border-bottom: 1px solid #d5dee5; font-size: .66em; }
-.an-plan .an-med-legend-label { display: none; }
-.an-plan .an-med-key { gap: 2px; }
-.an-plan .an-med-swatch { width: 7px; height: 7px; }
-.an-plan-comments { min-height: 2.25em; padding: 3px 6px; border-top: 1px solid #bdcbd3; overflow-wrap: anywhere; }
+.an-plan-primary, .an-plan-details { display: block; }
+.an-plan-dose-columns { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 6px; }
+.an-plan-column { min-width: 0; }
+.an-plan-extras { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 6px; }
+.an-plan-focus { min-width: 0; padding: 2px 5px; border-bottom: 1px solid #c7d5dc; overflow-wrap: anywhere; }
+.an-plan-focus span, .an-plan-detail span { display: block; margin-bottom: 1px; color: #526a78; font-size: .73em; font-weight: 800; letter-spacing: .07em; text-transform: uppercase; }
+.an-plan-focus strong { display: block; font-weight: 600; line-height: 1.25; overflow-wrap: anywhere; }
+.an-plan-detail { min-width: 0; padding: 2px 5px; border-bottom: 1px solid #e0e7eb; overflow-wrap: anywhere; }
+.an-dose-table, .an-history-med-table { width: 100%; border-collapse: collapse; table-layout: auto; font-size: .9em; }
+.an-dose-table th, .an-dose-table td, .an-history-med-table th, .an-history-med-table td { padding: 2px 4px; border: 1px solid #d5dee5; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.an-dose-table th, .an-history-med-table th { color: #465e6e; background: #f3f7fa; font-size: .78em; letter-spacing: .03em; text-transform: uppercase; }
+.an-dose-table td, .an-history-med-table td { white-space: pre-line; }
+.an-dose-table td:first-child { white-space: nowrap; overflow-wrap: normal; }
+.an-dose-calculation-line { white-space: nowrap; overflow-wrap: normal; }
+.an-history-med-table th:first-child { width: 42%; }
+.an-history-med-table th:last-child { width: 58%; }
+.an-plan-comments { min-height: 1.6em; padding: 2px 5px; border-top: 1px solid #bdcbd3; overflow-wrap: anywhere; }
 .an-plan-comments b { color: #526a78; font-size: .73em; letter-spacing: .07em; text-transform: uppercase; }
-.an-overview { display: grid; grid-template-columns: 1fr 1.15fr; gap: 5px; padding: 0 7px; }
-.an-col { min-width: 0; padding: 4px 5px; border: 1px solid #d5dee5; background: #fff; }
-.an-col .an-row { display: grid; grid-template-columns: max-content minmax(24px, 1fr); align-items: baseline; gap: 4px; min-height: 1.35em; padding: 1px 0; margin: 0; border-bottom: 1px dotted #d5dee5; overflow-wrap: anywhere; }
+.an-dose-note { margin: 0 7px 3px; color: #526a78; font-size: .68em; line-height: 1.15; }
+.an-overview { display: grid; grid-template-columns: 1fr 1.15fr; gap: 4px; padding: 0 6px; }
+.an-col { min-width: 0; padding: 3px 4px; border: 1px solid #d5dee5; background: #fff; }
+.an-col .an-row { display: grid; grid-template-columns: max-content minmax(24px, 1fr); align-items: baseline; gap: 3px; min-height: 1.2em; padding: 0; margin: 0; border-bottom: 1px dotted #d5dee5; overflow-wrap: anywhere; }
 .an-row b { color: #465e6e; font-size: .82em; }
 .an-row.an-blank { min-height: 1.4em; }
-.an-meds { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin: 1px 0; border-bottom: 1px dotted #d5dee5; }
-.an-med { min-width: 0; padding: 2px 4px; border-right: 1px solid #e3e9ed; overflow-wrap: anywhere; }
-.an-med:last-child { border-right: 0; }
-.an-med b { display: block; color: #526a78; font-size: .72em; letter-spacing: .04em; text-transform: uppercase; }
-.an-med .an-line { display: block; width: 100%; }
+.an-condition-medications { display: grid; gap: 3px; margin: 4px 0 7px; }
+.an-condition-med-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); align-items: center; gap: 6px; font-size: 11px; }
+.an-condition-med-name { font-weight: 650; }
+.an-condition-med-heading { color: var(--muted); font-size: 10px; font-weight: 750; text-transform: uppercase; }
+.an-condition-med-row input { min-width: 0; width: 100%; padding: 5px 7px; color: var(--ink); background: var(--field-bg); border: 1px solid var(--line); font: inherit; }
+.an-condition-med-row input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
 .an-exam-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-bottom: 1px dotted #d5dee5; }
 .an-exam-item { min-width: 0; padding: 2px 4px; border-right: 1px solid #e3e9ed; overflow-wrap: anywhere; }
 .an-exam-item:last-child { border-right: 0; }
@@ -1471,18 +1477,19 @@ html[data-theme="dark"] .an-labgrid input[data-flag="lo"] { color: #93c5fd; back
 .an-risk-card strong { display: block; margin-top: 2px; font-size: 1.1em; line-height: 1.1; }
 .an-risk-card span { display: block; margin-top: 2px; font-size: .76em; line-height: 1.15; overflow-wrap: anywhere; }
 .an-risk-card .an-write-line { width: 100%; }
-.an-data { margin: 5px 7px 6px; padding: 4px 5px; border: 1px solid #d5dee5; background: #f8fafb; }
+.an-data { margin: 3px 6px 4px; padding: 3px 4px; border: 1px solid #d5dee5; background: #f8fafb; }
 .an-data .an-fish { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 2px; }
-.an-fish-cell { min-width: 0; } .an-fish-cell svg { display: block; width: 100%; height: auto !important; }
+.an-fish-cell { min-width: 0; } .an-fish-cell svg { display: block; width: 100%; height: 78px !important; }
 .an-extras { grid-column: 1 / -1; display: flex; flex-wrap: wrap; gap: 2px 10px; padding: 2px 4px; border-top: 1px solid #d5dee5; font-size: .92em; }
 .an-extras b { font-weight: 800; } .an-extras sup { margin-left: 2px; font-weight: 800; }
 .an-unrec { color: #263d4b; }
-.an-data-notes { display: grid; grid-template-columns: 1fr 1.5fr; gap: 8px; margin-top: 2px; padding-top: 3px; border-top: 1px solid #b9c9d2; }
+.an-data-notes { display: grid; grid-template-columns: 1fr 1.5fr; gap: 5px; margin-top: 1px; padding-top: 2px; border-top: 1px solid #b9c9d2; }
 .an-data-note { min-width: 0; overflow-wrap: anywhere; }
+.an-data-note .an-study-text { display: block; white-space: pre-line; }
 .an-data-note b { color: #526a78; font-size: .76em; letter-spacing: .05em; text-transform: uppercase; }
 .an-data-note .an-write-line { width: min(100%, 120px); }
 .an-sheet .an-empty-line { display: inline-block; width: min(100%, 180px); min-height: 1.1em; border-bottom: 1px solid #8797a4; vertical-align: bottom; }
-.an-signoff { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; margin: auto 8px 6px; padding-top: 4px; border-top: 1px solid #b9c9d2; }
+.an-signoff { display: grid; grid-template-columns: 2fr 1fr; gap: 12px; margin: auto 7px 4px; padding-top: 3px; border-top: 1px solid #b9c9d2; }
 .an-signoff > div { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
 .an-signoff b { flex: 0 0 auto; color: #526a78; font-size: .76em; letter-spacing: .05em; text-transform: uppercase; }
 .an-signoff .an-write-line { flex: 1 1 auto; min-width: 30px; }
@@ -1505,7 +1512,7 @@ html[data-theme="dark"] .an-labgrid input[data-flag="lo"] { color: #93c5fd; back
   .an-preview { display: block; width: 7.9in; padding: 0; }
   .an-wrap { width: 7.9in; break-inside: avoid; page-break-inside: avoid; break-after: page; page-break-after: always; margin: 0; }
   .an-wrap:last-child { break-after: auto; page-break-after: auto; }
-  .an-scale { zoom: 1 !important; width: 7.9in; }
+  .an-scale { height: var(--an-print-height, auto) !important; transform: scale(var(--an-print-zoom, 1)) !important; transform-origin: top left; width: 7.9in; }
   .an-sheet { width: 7.9in; min-height: 10in; border: 1px solid #000; print-color-adjust: exact; -webkit-print-color-adjust: exact; }
   .an-wrap { background: #fff; }
   html body { background: #fff !important; }
@@ -6345,10 +6352,6 @@ window.AN_LIB = (function () {
     G('pmhEndo', 'Endocrine / Renal', ['DM type 2', 'DM type 1', 'Hypothyroidism', 'Hyperthyroidism', 'Adrenal insufficiency', 'Obesity', 'CKD', 'ESRD on dialysis', 'Electrolyte abnormality']),
     G('pmhGi', 'GI / Heme / Onc / MSK', ['GERD', 'Hiatal hernia', 'Gastroparesis / dysphagia', 'Cirrhosis', 'Anemia', 'Bleeding disorder', 'Thrombocytopenia', 'Malignancy', 'Prior chemo / radiation', 'Arthritis / limited mobility'])
   ];
-  var meds = [G('meds', 'Home medications of anesthetic relevance (tap once = continue, twice = hold)', [
-    'Anticoagulant', 'Antiplatelet', 'Beta blocker', 'ACE-I / ARB', 'Calcium channel blocker', 'Diuretic', 'Statin', 'SGLT2 inhibitor', 'GLP-1 agonist', 'Metformin', 'Insulin', 'Other diabetes agent',
-    'Chronic steroid', 'Chronic opioid', 'Benzodiazepine', 'Gabapentinoid', 'SSRI / SNRI', 'MAOI', 'Antipsychotic', 'Bronchodilator inhaler', 'Herbal / supplement'
-  ], 'tri')];
   var allergy = [G('allergy', 'Allergies', ['NKDA', 'Latex', 'Penicillin', 'Cephalosporin', 'Sulfa', 'Contrast', 'Iodine / Betadine', 'Opioid', 'NSAID', 'Adhesive / tape', 'Other'])];
   var prior = [
     G('prior', 'Prior anesthesia / family history', ['No prior anesthesia', 'Prior anesthesia uneventful', 'PONV', 'Motion sickness', 'Difficult airway / intubation', 'Difficult IV access', 'Prolonged emergence', 'Postoperative delirium', 'Intraoperative awareness', 'Personal MH history|Personal malignant hyperthermia history', 'Family MH history|Family malignant hyperthermia history', 'Pseudocholinesterase deficiency'])
@@ -6382,11 +6385,12 @@ window.AN_LIB = (function () {
     G('airPlan', 'Airway plan', ['Endotracheal tube', 'Laryngeal mask airway', 'Mask ventilation', 'Video laryngoscopy', 'Direct laryngoscopy', 'Awake fiberoptic intubation', 'Difficult airway cart in room', 'Nasal intubation', 'Double-lumen tube / bronchial blocker', 'Preoxygenate / high-flow nasal oxygen']),
     G('lines', 'Monitors and access', ['Standard ASA monitors', 'Second large-bore IV', 'Arterial line', 'Central line', 'Processed EEG (BIS)', 'TEE', 'Cerebral oximetry (NIRS)', 'Neuromuscular monitor', 'Foley catheter', 'Active warming']),
     G('drugs', 'Induction / airway drugs', ['Propofol', 'Etomidate', 'Ketamine', 'Midazolam', 'Fentanyl', 'Lidocaine', 'Succinylcholine', 'Rocuronium', 'Cisatracurium', 'Dexmedetomidine']),
-    G('maint', 'Maintenance and reversal', ['Sevoflurane', 'Desflurane', 'Isoflurane', 'Propofol infusion', 'Avoid nitrous oxide', 'Avoid succinylcholine', 'Sugammadex', 'Neostigmine / glycopyrrolate']),
-    G('analg', 'Analgesia', ['Acetaminophen', 'Ketorolac / NSAID', 'Gabapentinoid', 'IV lidocaine', 'Ketamine', 'Methadone', 'Opioid titrated to effect', 'Regional block', 'Surgeon local infiltration', 'Opioid-sparing approach']),
-    G('ponv', 'PONV prophylaxis', ['Ondansetron', 'Dexamethasone', 'Scopolamine patch', 'Aprepitant', 'Haloperidol / droperidol', 'Propofol-based TIVA', 'Minimize volatile / opioids']),
+    G('analg', 'Analgesia', ['Acetaminophen', 'Ketorolac', 'NSAID', 'Gabapentinoid', 'IV lidocaine', 'Ketamine', 'Methadone', 'Opioid titrated to effect', 'Regional block', 'Surgeon local infiltration', 'Opioid-sparing approach']),
+    G('maint', 'Maintenance', ['Sevoflurane', 'Desflurane', 'Isoflurane', 'Propofol infusion', 'Avoid nitrous oxide', 'Avoid succinylcholine']),
+    G('reversal', 'Reversal', ['Sugammadex', 'Neostigmine / glycopyrrolate']),
+    G('ponv', 'PONV prophylaxis', ['Ondansetron', 'Dexamethasone', 'Scopolamine patch', 'Aprepitant', 'Haloperidol', 'Droperidol', 'Propofol-based TIVA', 'Minimize volatile / opioids']),
     G('blood', 'Blood and fluids', ['Type and screen', 'Crossmatch', 'Blood available in room', 'Tranexamic acid', 'Cell saver', 'Restrictive fluids', 'Goal-directed fluids', 'Refuses blood products']),
-    G('spec', 'Special considerations', ['Aspiration prophylaxis', 'Glucose checks / insulin plan', 'Stress-dose steroids', 'Anticoagulation timing for neuraxial reviewed', 'Pacemaker / ICD: magnet or reprogram', 'OSA precautions', 'MH-safe machine, avoid triggers', 'Latex-free setup', 'Antibiotic prophylaxis timed', 'VTE prophylaxis / SCDs', 'Pregnancy test negative', 'Pressure-point padding', 'Hold ACE-I / ARB morning of surgery', 'Continue beta blocker']),
+    G('spec', 'Special considerations', ['Aspiration prophylaxis', 'Glucose checks / insulin plan', 'Stress-dose steroids', 'Anticoagulation timing for neuraxial reviewed', 'Pacemaker / ICD: magnet or reprogram', 'OSA precautions', 'MH-safe machine, avoid triggers', 'Latex-free setup', 'Antibiotic prophylaxis timed', 'VTE prophylaxis / SCDs', 'Pregnancy test negative', 'Pressure-point padding', 'Perioperative medication plan reviewed']),
     G('consent', 'Consent and discussion', ['Risks, benefits, and alternatives discussed', 'Consent obtained', 'Patient verbalizes understanding', 'Questions answered', 'Interpreter used', 'Surrogate consent'])
   ];
 
@@ -6402,7 +6406,7 @@ window.AN_LIB = (function () {
 
   var studies = ['ECG', 'Echo', 'CXR', 'Stress test', 'Cardiac cath', 'PFTs', 'CT', 'Sleep study', 'Carotid duplex'];
 
-  return { pmh: pmh, meds: meds, allergy: allergy, prior: prior, social: social, npo: npo, pos: pos, dispo: dispo, airway: airway, exam: exam, rcri: rcri, stop: stop, apfel: apfel, plan: plan,
+  return { pmh: pmh, allergy: allergy, prior: prior, social: social, npo: npo, pos: pos, dispo: dispo, airway: airway, exam: exam, rcri: rcri, stop: stop, apfel: apfel, plan: plan,
     labFields: labFields, extraFields: extraFields, extraAliases: extraAliases, ranges: ranges, studies: studies };
 })();
 
@@ -6417,9 +6421,8 @@ window.AN_LIB = (function () {
   var SEX = { k: 'sex', t: 'Sex', o: ['M', 'F'], m: 'single' };
   var EMERG = { k: 'emerg', t: 'Emergency', o: ['E (emergency)|E'], m: 'multi' };
   var GROUPS = {};
-  [].concat(L.pmh, L.meds, L.allergy, L.prior, L.social, L.npo, L.pos, L.dispo, L.airway, L.exam, L.rcri, L.stop, L.apfel, L.plan, [SEX, EMERG]).forEach(function (g) { GROUPS[g.k] = g; });
-  var PMH_SHORT = { pmhCv: 'CV', pmhPulm: 'Pulm', pmhNeuro: 'Neuro/Psych', pmhEndo: 'Endo/Renal', pmhGi: 'GI/Heme/Onc/MSK' };
-
+  var PMH_KEYS = L.pmh.map(function (g) { return g.k; });
+  [].concat(L.pmh, L.allergy, L.prior, L.social, L.npo, L.pos, L.dispo, L.airway, L.exam, L.rcri, L.stop, L.apfel, L.plan, [SEX, EMERG]).forEach(function (g) { GROUPS[g.k] = g; });
   var esc = function (s) { return String(s == null ? '' : s).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); };
   var lab = function (o) { return o.split('|')[0]; };
   var out = function (o) { var a = o.split('|'); return a[1] || a[0]; };
@@ -6453,29 +6456,15 @@ window.AN_LIB = (function () {
     if (/\b(fentanyl|methadone|opioid)\b/.test(text)) return 'opioid';
     if (/\b(norepinephrine|noradrenaline|epinephrine|adrenaline|phenylephrine|vasopressin|ephedrine|dobutamine|dopamine|metaraminol|vasopressor)\b/.test(text)) return 'vasopressor';
     if (/\b(atropine|glycopyrrolate|anticholinergic)\b/.test(text)) return 'anticholinergic';
-    if (/\b(lidocaine|dexmedetomidine|sevoflurane|desflurane|isoflurane|sugammadex|neostigmine|acetaminophen|ketorolac|gabapentinoid|nsaid)\b/.test(text)) return 'other';
+    if (/\b(lidocaine|dexmedetomidine|sevoflurane|desflurane|isoflurane|sugammadex|neostigmine|acetaminophen|ketorolac|gabapentinoid|nsaid|tranexamic acid)\b/.test(text)) return 'other';
     return '';
-  }
-  function medicationLegend(className) {
-    var legend = el('div', 'an-med-legend' + (className ? ' ' + className : ''));
-    legend.setAttribute('role', 'note');
-    legend.setAttribute('aria-label', 'Anesthesia medication label color key');
-    legend.append(el('span', 'an-med-legend-label', 'Medication label colors'));
-    MED_CATEGORIES.forEach(function (category) {
-      var key = el('span', 'an-med-key');
-      key.setAttribute('aria-label', category.label);
-      key.title = category.label;
-      key.append(el('span', 'an-med-swatch an-med-' + category.key), document.createTextNode(category.short));
-      legend.append(key);
-    });
-    return legend;
   }
   var num = function (s) { var m = String(s == null ? '' : s).match(/-?\d+(\.\d+)?/); return m ? parseFloat(m[0]) : NaN; };
   var today = function () { var d = new Date(); return (d.getMonth() + 1) + '/' + d.getDate() + '/' + d.getFullYear(); };
 
   /* ---------- state ---------- */
   var patients = [], active = 0, nextId = 1, compact = false;
-  function newPatient() { return { id: nextId++, v: { date: today(), wUnit: 'kg', hUnit: 'cm' }, c: {}, labs: {}, pasted: {}, unrec: [], labNote: '' }; }
+  function newPatient() { return { id: nextId++, v: { date: today(), wUnit: 'kg', hUnit: 'cm' }, c: {}, conditionMeds: {}, labs: {}, pasted: {}, unrec: [], labNote: '' }; }
   var cur = function () { return patients[active]; };
 
   function sel(p, g) {
@@ -6486,8 +6475,123 @@ window.AN_LIB = (function () {
   var joined = function (p, g) { return sel(p, g).map(function (x) { return x.text; }).join(', '); };
   var one = function (p, g) { var s = sel(p, g); return s.length ? s[0] : null; };
 
+  var DOSE_GUIDE = {
+    drugs: {
+      Propofol: { dose: '1.5-2.5 mg/kg IV', weight: [1.5, 2.5, 'mg'] },
+      Etomidate: { dose: '0.2-0.3 mg/kg IV', weight: [0.2, 0.3, 'mg'] },
+      Ketamine: { dose: '1-2 mg/kg IV', weight: [1, 2, 'mg'] },
+      Midazolam: { dose: '0.01-0.02 mg/kg IV', weight: [0.01, 0.02, 'mg'] },
+      Fentanyl: { dose: '0.5-2 mcg/kg IV', weight: [0.5, 2, 'mcg'] },
+      Lidocaine: { dose: '1-1.5 mg/kg IV', weight: [1, 1.5, 'mg'] },
+      Succinylcholine: { dose: '1-1.5 mg/kg IV', weight: [1, 1.5, 'mg'] },
+      Rocuronium: { dose: '0.6-1.2 mg/kg IV', weight: [0.6, 1.2, 'mg'] },
+      Cisatracurium: { dose: '0.15-0.2 mg/kg IV', weight: [0.15, 0.2, 'mg'] },
+      Dexmedetomidine: { dose: '0.2-0.7 mcg/kg/h IV infusion', rateOnly: true }
+    },
+    maint: {
+      'Propofol infusion': { dose: '100-200 mcg/kg/min IV infusion', rateOnly: true }
+    },
+    reversal: {
+      Sugammadex: { dose: '2 mg/kg (moderate block), 4 mg/kg (deep block), or 16 mg/kg (immediate reversal)', calculations: [
+        { factor: 2, label: 'moderate block', unit: 'mg' }, { factor: 4, label: 'deep block', unit: 'mg' }, { factor: 16, label: 'immediate reversal', unit: 'mg' }
+      ] },
+      'Neostigmine / glycopyrrolate': {
+        dose: 'Neostigmine 0.03-0.07 mg/kg IV (maximum 5 mg); glycopyrrolate 0.2 mg per 1 mg neostigmine; guide by quantitative TOF',
+        weight: [0.03, 0.07, 'mg'], max: 5,
+        pairedDose: { name: 'Glycopyrrolate', factor: 0.2, unit: 'mg' }
+      }
+    },
+    analg: {
+      Acetaminophen: { dose: '1,000 mg IV/PO; observe patient-specific daily maximum' },
+      Ketorolac: { dose: '15-30 mg IV; consider lower dose with older age or renal risk' },
+      'IV lidocaine': { dose: '1-1.5 mg/kg IV bolus, then 1-2 mg/kg/h infusion per protocol', weight: [1, 1.5, 'mg'] },
+      Ketamine: { dose: '0.1-0.3 mg/kg IV bolus', weight: [0.1, 0.3, 'mg'] },
+      Methadone: { dose: '0.1-0.2 mg/kg IV', weight: [0.1, 0.2, 'mg'] }
+    },
+    ponv: {
+      Ondansetron: { dose: '4 mg IV' },
+      Dexamethasone: { dose: '4-8 mg IV' },
+      'Scopolamine patch': { dose: '1 mg transdermal patch' },
+      Aprepitant: { dose: '40 mg PO' },
+      Droperidol: { dose: '0.625 mg IV' }
+    }
+  };
+  function doseGuidance(p, group, item) {
+    var guide = DOSE_GUIDE[group] && DOSE_GUIDE[group][item.label];
+    if (!guide) return { reference: '—', calculated: '—' };
+    var age = num(p.v.age);
+    if (age >= 0 && age < 18) return { reference: 'Pediatric dosing not included', calculated: '—' };
+    var calculated = '—';
+    var w = num(p.v.wt);
+    if (p.v.wUnit === 'lb') w *= 0.45359237;
+    var format = function (n) { return String(Math.round(n * 10) / 10); };
+    if (guide.rateOnly) {
+      calculated = '—';
+    } else if (guide.calculations && w > 0) {
+      calculated = guide.calculations.map(function (calculation) {
+        return calculation.label + ': ' + format(calculation.factor * w) + ' ' + calculation.unit;
+      }).join('\n');
+    } else if (guide.weight && w > 0) {
+      var low = guide.weight[0] * w, high = guide.weight[1] * w;
+      if (guide.max) { low = Math.min(low, guide.max); high = Math.min(high, guide.max); }
+      var weightRange = function (min, max, unit, precision) {
+        var round = function (n) { return String(Math.round(n * precision) / precision); };
+        return (min === max ? round(min) : round(min) + '-' + round(max)) + ' ' + unit;
+      };
+      calculated = weightRange(low, high, guide.weight[2], 10);
+      if (guide.pairedDose) {
+        calculated = 'Neostigmine: ' + calculated + '\n' + guide.pairedDose.name + ': ' +
+          weightRange(low * guide.pairedDose.factor, high * guide.pairedDose.factor, guide.pairedDose.unit, 100);
+      }
+    } else if (guide.weight && !(w > 0)) {
+      calculated = guide.pairedDose ? 'Neostigmine: Enter weight\n' + guide.pairedDose.name + ': Enter weight' : 'Enter weight';
+    }
+    return { reference: guide.dose, calculated: calculated };
+  }
+  function planDoseRows(p, group) {
+    return sel(p, group).map(function (item) {
+      var dose = doseGuidance(p, group, item);
+      return { agent: item.text, reference: dose.reference, calculated: dose.calculated };
+    });
+  }
+  function planEntries(p, group) {
+    return sel(p, group).map(function (item) { return item.text; }).join(', ');
+  }
+  function doseRowsText(rows) {
+    return rows.map(function (row) { return row.agent + ' | ' + row.reference + ' | ' + row.calculated; }).join('\n');
+  }
+  function historyMedicationRows(p) {
+    var rows = [];
+    L.pmh.forEach(function (group) {
+      sel(p, group.k).forEach(function (item) {
+        rows.push({ history: item.text, medications: p.conditionMeds[item.raw] || '' });
+      });
+    });
+    if ((p.v.medsNote || '').trim()) rows.push({ history: 'Other current medications', medications: p.v.medsNote.trim() });
+    return rows;
+  }
+  function conditionMedicationInputs(p) {
+    var html = '', count = 0;
+    L.pmh.forEach(function (group) {
+      sel(p, group.k).forEach(function (item) {
+        count += 1;
+        html += '<label class="an-condition-med-row"><span class="an-condition-med-name">' + esc(item.text) +
+          '</span><input type="text" data-condition-med="' + esc(item.raw) + '" value="' +
+          esc(p.conditionMeds[item.raw] || '') + '" aria-label="Medications for ' + esc(item.text) +
+          '" placeholder="Related medication(s), dose, route, frequency"></label>';
+      });
+    });
+    return count ? '<div class="an-condition-med-row an-condition-med-heading"><span>Medical history item</span><span>Related medication(s)</span></div>' + html :
+      '<p class="an-hint">Select a medical history item above to add its related medications.</p>';
+  }
+  function refreshConditionMedicationInputs(p) {
+    var container = formEl.querySelector('[data-condition-medications]');
+    if (container) container.innerHTML = conditionMedicationInputs(p);
+  }
+
   function hasData(p) {
     return Object.keys(p.v).some(function (k) { return k !== 'date' && k !== 'wUnit' && k !== 'hUnit' && String(p.v[k]).trim(); }) ||
+      Object.keys(p.conditionMeds).some(function (k) { return String(p.conditionMeds[k] || '').trim(); }) ||
       Object.keys(p.c).some(function (g) { return Object.keys(p.c[g]).length; }) || Object.keys(p.labs).some(function (k) { return p.labs[k]; });
   }
 
@@ -6585,7 +6689,7 @@ window.AN_LIB = (function () {
 
   /* ---------- summary (shared by sheet and plain text) ---------- */
   function summarize(p) {
-    var v = p.v, s = { head: {}, history: [], exam: [], plan: [] };
+    var v = p.v, s = { head: {}, history: [], historyMedications: historyMedicationRows(p), exam: [], plan: [], planDoses: {} };
     var b = bmiOf(p), sx = one(p, 'sex'), asa = one(p, 'asa');
     var h = s.head;
     h.name = (v.name || '').trim(); h.id = (v.last4 || '').trim();
@@ -6599,13 +6703,7 @@ window.AN_LIB = (function () {
 
     var row = function (arr, label, text, keep) { text = (text || '').trim(); if (text || keep) arr.push([label, text]); };
     /* history */
-    var pm = [];
-    Object.keys(PMH_SHORT).forEach(function (k) { var t = joined(p, k); if (t) pm.push(PMH_SHORT[k] + ': ' + t); });
-    if ((v.pmhNote || '').trim()) pm.push('Details: ' + v.pmhNote.trim());
-    row(s.history, 'PMH', pm.join('\n'), true);
-    var cont = sel(p, 'meds').filter(function (x) { return x.s === 1; }).map(function (x) { return x.text; }).join(', ');
-    var hold = sel(p, 'meds').filter(function (x) { return x.s === 2; }).map(function (x) { return x.text; }).join(', ');
-    row(s.history, 'Meds: continue', cont, true); row(s.history, 'Meds: hold', hold, true); row(s.history, 'Meds: other', v.medsNote, true);
+    row(s.history, 'Medical history details', v.pmhNote);
     row(s.history, 'Prior anesthesia', [joined(p, 'prior'), (v.priorNote || '').trim()].filter(Boolean).join('. '), true);
     row(s.history, 'Social', joined(p, 'social'), true);
     var npo = [joined(p, 'npo'), v.npoSolid ? 'last solids ' + v.npoSolid.trim() : '', v.npoClear ? 'last clears ' + v.npoClear.trim() : ''].filter(Boolean).join('; ');
@@ -6633,11 +6731,17 @@ window.AN_LIB = (function () {
     s.studies = studiesText(p);
     /* plan */
     var pl = s.plan;
-    row(pl, 'Technique', joined(p, 'tech'), true); row(pl, 'Airway', joined(p, 'airPlan'), true); row(pl, 'Monitors / access', joined(p, 'lines'), true);
-    row(pl, 'Induction', joined(p, 'drugs'), true); row(pl, 'Maintenance / reversal', joined(p, 'maint'), true);
-    row(pl, 'Analgesia', joined(p, 'analg'), true); row(pl, 'PONV prophylaxis', joined(p, 'ponv'), true);
-    row(pl, 'Blood / fluids', joined(p, 'blood'), true); row(pl, 'Special considerations', joined(p, 'spec'), true);
-    row(pl, 'Consent', joined(p, 'consent'), true); row(pl, 'Comments', v.planNote);
+    row(pl, 'Technique', planEntries(p, 'tech')); row(pl, 'Airway', planEntries(p, 'airPlan')); row(pl, 'Monitors / access', planEntries(p, 'lines'));
+    s.planDoses.Induction = planDoseRows(p, 'drugs');
+    s.planDoses.Analgesia = planDoseRows(p, 'analg');
+    s.planDoses.Maintenance = planDoseRows(p, 'maint');
+    s.planDoses.Reversal = planDoseRows(p, 'reversal');
+    s.planDoses['PONV prophylaxis'] = planDoseRows(p, 'ponv');
+    row(pl, 'Induction', doseRowsText(s.planDoses.Induction)); row(pl, 'Analgesia', doseRowsText(s.planDoses.Analgesia));
+    row(pl, 'Maintenance', doseRowsText(s.planDoses.Maintenance)); row(pl, 'Reversal', doseRowsText(s.planDoses.Reversal));
+    row(pl, 'PONV prophylaxis', doseRowsText(s.planDoses['PONV prophylaxis']));
+    row(pl, 'Blood / fluids', planEntries(p, 'blood')); row(pl, 'Special considerations', planEntries(p, 'spec'));
+    row(pl, 'Consent', planEntries(p, 'consent')); row(pl, 'Comments', v.planNote);
     s.riskScores = [
       { label: 'RCRI', value: rc.n, detail: rc.tier, show: !!(rc.n || one(p, 'mets')) },
       { label: 'STOP-BANG', value: sb.n + '/8', detail: sb.tier, show: !!sel(p, 'stop').length },
@@ -6662,7 +6766,12 @@ window.AN_LIB = (function () {
     L2.push([h.asa, h.procedure ? 'Procedure: ' + h.procedure : '', h.surgeon ? 'Surgeon: ' + h.surgeon : '', h.pos ? 'Position: ' + h.pos : '', h.dispo ? 'Disposition: ' + h.dispo : ''].filter(Boolean).join(' | '));
     L2.push('Allergies: ' + (h.allergy || 'not documented'));
     var block = function (title, rows) { if (!rows.length) return; L2.push('', title); rows.forEach(function (r) { if (r[1]) L2.push(r[0] + ': ' + r[1].replace(/\n/g, '\n    ')); }); };
-    block('HISTORY', s.history); block('EXAM / RISK', s.exam);
+    if (s.historyMedications.length) {
+      L2.push('', 'HISTORY', 'Medical history item | Corresponding medication(s)');
+      s.historyMedications.forEach(function (item) { L2.push(item.history + ' | ' + (item.medications || '—')); });
+      s.history.forEach(function (r) { if (r[1]) L2.push(r[0] + ': ' + r[1].replace(/\n/g, '\n    ')); });
+    } else block('HISTORY', s.history);
+    block('EXAM / RISK', s.exam);
     L2.push('', 'DATA');
     var v = s.labs.values, any = L.labFields.some(function (x) { return v[x[1]]; });
     if (any) {
@@ -6679,12 +6788,51 @@ window.AN_LIB = (function () {
     if (s.labs.note) L2.push('Lab notes: ' + s.labs.note);
     if (s.studies) L2.push('Imaging / studies:\n    ' + s.studies.replace(/\n/g, '\n    '));
     if (L2[L2.length - 1] === 'DATA') L2.pop(), L2.pop();
-    block('ANESTHESIA PLAN', s.plan);
+    if (s.plan.length) {
+      L2.push('', 'ANESTHESIA PLAN');
+      s.plan.forEach(function (r) {
+        var doseRows = s.planDoses[r[0]];
+        if (doseRows) {
+          if (!doseRows.length) return;
+          L2.push(r[0]);
+          doseRows.forEach(function (dose) { L2.push(dose.agent + ' | ' + dose.reference + ' | ' + dose.calculated); });
+        } else if (r[1]) L2.push(r[0] + ': ' + r[1].replace(/\n/g, '\n    '));
+      });
+    }
+    L2.push('', 'Adult reference doses only. Weight-based estimates use entered weight and may not reflect the appropriate dosing weight. Verify patient-specific dosing, contraindications, and local protocols; pediatric dosing is not included.');
     return L2.join('\n');
   }
 
   /* ---------- sheet ---------- */
   var el = function (tag, cls, text) { var e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  function medicationLegend(className) {
+    var legend = el('div', 'an-med-legend' + (className ? ' ' + className : ''));
+    legend.setAttribute('role', 'note');
+    legend.setAttribute('aria-label', 'Anesthesia medication label colors');
+    legend.append(el('span', 'an-med-legend-label', 'Medication label colors'));
+    MED_CATEGORIES.forEach(function (category) {
+      var key = el('span', 'an-med-key');
+      key.setAttribute('aria-label', category.label);
+      key.title = category.label;
+      key.append(el('span', 'an-med-swatch an-med-' + category.key), document.createTextNode(category.short));
+      legend.append(key);
+    });
+    return legend;
+  }
+  function appendMedicationLabel(parent, value) {
+    var category = medicationCategory(value);
+    if (!category) {
+      parent.append(document.createTextNode(value));
+      return;
+    }
+    var categoryInfo = MED_CATEGORIES.find(function (item) { return item.key === category; });
+    var label = el('span', 'an-med-tag an-med-' + category, value);
+    if (categoryInfo) {
+      label.title = categoryInfo.label;
+      label.setAttribute('aria-label', value + ', ' + categoryInfo.label);
+    }
+    parent.append(label);
+  }
   function rowsInto(parent, rows) {
     rows.forEach(function (r) {
       var d = el('div', 'an-row' + (r[1] ? '' : ' an-blank'));
@@ -6704,11 +6852,58 @@ window.AN_LIB = (function () {
     };
     var planValue = function (parent, text) {
       if (!text) { valueOrLine(parent, '', true); return; }
-      text.split(/,\s*/).forEach(function (part, i) {
-        if (i) parent.append(document.createTextNode(', '));
-        var category = medicationCategory(part);
-        parent.append(category ? el('span', 'an-med-tag an-med-' + category, part) : document.createTextNode(part));
+      var appendItem = function (value) {
+        var parts = value.split(/\s*\/\s*/);
+        parts.forEach(function (part, i) {
+          if (i) parent.append(document.createTextNode(' / '));
+          appendMedicationLabel(parent, part);
+        });
+      };
+      text.split('\n').forEach(function (line, i) {
+        if (i) parent.append(document.createElement('br'));
+        line.split(/,\s*/).forEach(function (part, j) {
+          if (j) parent.append(document.createTextNode(', '));
+          appendItem(part);
+        });
       });
+    };
+    var historyMedicationTable = function (rows) {
+      var table = el('table', 'an-history-med-table'), head = el('thead'), header = el('tr'), body = el('tbody');
+      ['Medical history item', 'Corresponding medication(s)'].forEach(function (label) { header.append(el('th', '', label)); });
+      head.append(header); table.append(head);
+      rows.forEach(function (item) {
+        var tr = el('tr');
+        tr.append(el('td', '', item.history), el('td', '', item.medications || '—'));
+        body.append(tr);
+      });
+      table.append(body);
+      return table;
+    };
+    var doseCalculationCell = function (text) {
+      var cell = el('td');
+      text.split('\n').forEach(function (line, i) {
+        if (i) cell.append(document.createElement('br'));
+        var match = line.match(/^([^:]+:)(\s*)(.*)$/);
+        if (match) {
+          cell.append(el('span', 'an-dose-calculation-line', match[1] + match[2] + match[3]));
+        } else cell.append(document.createTextNode(line));
+      });
+      return cell;
+    };
+    var doseTable = function (rows) {
+      var table = el('table', 'an-dose-table'), body = el('tbody');
+      rows.forEach(function (dose) {
+        var tr = el('tr');
+        var agent = el('td');
+        dose.agent.split(/\s*\/\s*/).forEach(function (part, i) {
+          if (i) agent.append(document.createTextNode(' / '));
+          appendMedicationLabel(agent, part);
+        });
+        tr.append(agent, el('td', '', dose.reference), doseCalculationCell(dose.calculated));
+        body.append(tr);
+      });
+      table.append(body);
+      return table;
     };
     var meta = function (parent, label, text) {
       var d = el('div', 'an-meta-item');
@@ -6756,39 +6951,45 @@ window.AN_LIB = (function () {
     plan.append(planHead);
     plan.append(medicationLegend());
     var primary = el('div', 'an-plan-primary');
-    [['Technique', planRows.Technique], ['Airway', planRows.Airway], ['Monitors / access', planRows['Monitors / access']]].forEach(function (x) {
+    [['Technique', planRows.Technique], ['Airway', planRows.Airway], ['Monitors / access', planRows['Monitors / access']]].filter(function (x) { return x[1]; }).forEach(function (x) {
       var d = el('div', 'an-plan-focus'); d.append(el('span', '', x[0]));
-      var v = el('strong'); valueOrLine(v, x[1], !x[1]); d.append(v); primary.append(d);
+      var v = el('strong'); planValue(v, x[1]); d.append(v); primary.append(d);
     });
     plan.append(primary);
-    var details = el('div', 'an-plan-details');
-    [['Induction', planRows.Induction], ['Maintenance / reversal', planRows['Maintenance / reversal']],
-      ['Analgesia', planRows.Analgesia], ['PONV prophylaxis', planRows['PONV prophylaxis']],
-      ['Blood / fluids', planRows['Blood / fluids']], ['Special considerations', planRows['Special considerations']],
-      ['Consent', planRows.Consent]].forEach(function (x) {
-      var d = el('div', 'an-plan-detail'); d.append(el('span', '', x[0])); planValue(d, x[1]); details.append(d);
+    var details = el('div', 'an-plan-details'), doseColumns = el('div', 'an-plan-dose-columns');
+    var leftColumn = el('div', 'an-plan-column'), rightColumn = el('div', 'an-plan-column');
+    var planDetail = function (x) {
+      var rows = s.planDoses[x[0]];
+      if (!x[1] && !(rows && rows.length)) return null;
+      var d = el('div', 'an-plan-detail'); d.append(el('span', '', x[0]));
+      if (rows && rows.length) d.append(doseTable(rows)); else planValue(d, x[1]);
+      return d;
+    };
+    [['Induction', planRows.Induction], ['Analgesia', planRows.Analgesia], ['Maintenance', planRows.Maintenance]].forEach(function (x) {
+      var d = planDetail(x); if (d) leftColumn.append(d);
     });
+    [['Reversal', planRows.Reversal], ['PONV prophylaxis', planRows['PONV prophylaxis']], ['Blood / fluids', planRows['Blood / fluids']]].forEach(function (x) {
+      var d = planDetail(x); if (d) rightColumn.append(d);
+    });
+    doseColumns.append(leftColumn, rightColumn);
+    details.append(doseColumns);
+    var extras = el('div', 'an-plan-extras');
+    [['Special considerations', planRows['Special considerations']], ['Consent', planRows.Consent]].forEach(function (x) {
+      var d = planDetail(x); if (d) extras.append(d);
+    });
+    if (extras.childNodes.length) details.append(extras);
     plan.append(details);
     var comments = el('div', 'an-plan-comments');
     comments.append(el('b', '', 'Plan comments  '));
     if (planRows.Comments) comments.append(document.createTextNode(planRows.Comments));
     else { comments.append(document.createElement('br'), el('span', 'an-empty-line', ' '), document.createElement('br'), el('span', 'an-empty-line', ' ')); }
     plan.append(comments); sh.append(plan);
+    sh.append(el('p', 'an-dose-note', 'Adult reference doses only. Weight-based estimates use entered weight and may not reflect the appropriate dosing weight. Verify patient-specific dosing, contraindications, and local protocols; pediatric dosing is not included.'));
 
     var overview = el('div', 'an-overview');
     var history = el('section', 'an-col'); history.append(el('h5', '', 'History'));
-    var medRows = {};
-    s.history.forEach(function (r) { if (/^Meds:/.test(r[0])) medRows[r[0]] = r[1]; });
-    var historyRows = s.history.filter(function (r) { return !/^Meds:/.test(r[0]); });
-    rowsInto(history, historyRows.slice(0, 1));
-    var meds = el('div', 'an-meds');
-    [['Meds: continue', 'Continue'], ['Meds: hold', 'Hold'], ['Meds: other', 'Other']].forEach(function (x) {
-      var d = el('div', 'an-med'); d.append(el('b', '', x[1]));
-      if (medRows[x[0]]) d.append(document.createTextNode(medRows[x[0]]));
-      else d.append(el('span', 'an-line', ' '));
-      meds.append(d);
-    });
-    history.append(meds); rowsInto(history, historyRows.slice(1));
+    if (s.historyMedications.length) history.append(historyMedicationTable(s.historyMedications));
+    rowsInto(history, s.history);
     var exam = el('section', 'an-col'); exam.append(el('h5', '', 'Focused assessment'));
     var examRows = s.exam.filter(function (r) { return !/^(RCRI|STOP-BANG|PONV \(Apfel\)|Heart|Lungs)$/.test(r[0]); });
     rowsInto(exam, examRows.slice(0, 3));
@@ -6826,7 +7027,7 @@ window.AN_LIB = (function () {
     var labNote = el('div', 'an-data-note'); labNote.append(el('b', '', 'Lab notes  '));
     if (s.labs.note) labNote.append(document.createTextNode(s.labs.note)); else labNote.append(el('span', 'an-write-line', ' '));
     var studies = el('div', 'an-data-note'); studies.append(el('b', '', 'Imaging / studies  '));
-    if (s.studies) studies.append(document.createTextNode(s.studies)); else studies.append(el('span', 'an-write-line', ' '));
+    if (s.studies) studies.append(el('span', 'an-study-text', s.studies)); else studies.append(el('span', 'an-write-line', ' '));
     dataNotes.append(labNote, studies); data.append(dataNotes); sh.append(data);
     var signoff = el('footer', 'an-signoff');
     [['Anesthesia clinician / signature', ''], ['Date / time', '']].forEach(function (x) {
@@ -6857,13 +7058,15 @@ window.AN_LIB = (function () {
   function chipState(p, g, o) { return (p.c[g] && p.c[g][o]) || 0; }
   function chips(p, g) {
     var G = typeof g === 'string' ? GROUPS[g] : g;
-    var s = '<div class="an-group" data-group="' + G.k + '"><div class="an-gt">' + esc(G.t) + '</div><div class="an-chips' + (G.m === 'tri' ? ' an-tri' : '') + '">';
+    var s = '<div class="an-group" data-group="' + G.k + '"><div class="an-gt">' + esc(G.t) + '</div><div class="an-chips">';
     G.o.forEach(function (o) {
       var st = chipState(p, G.k, o);
-      var med = /^(drugs|maint|analg|ponv)$/.test(G.k) ? medicationCategory(lab(o)) : '';
-      var medInfo = MED_CATEGORIES.find(function (category) { return category.key === med; });
-      s += '<button type="button" class="an-chip' + (med ? ' an-med-label an-med-' + med : '') + '" data-g="' + G.k + '" data-o="' + esc(o) + '" data-s="' + st + '"' +
-        (medInfo ? ' title="' + esc(medInfo.label) + '"' : '') + ' aria-pressed="' + (st ? 'true' : 'false') + '">' + esc(lab(o)) + '</button>';
+      var category = /^(drugs|analg|maint|reversal|ponv|blood)$/.test(G.k) ? medicationCategory(lab(o)) : '';
+      var categoryInfo = MED_CATEGORIES.find(function (item) { return item.key === category; });
+      s += '<button type="button" class="an-chip' + (category ? ' an-med-label an-med-' + category : '') +
+        '" data-g="' + G.k + '" data-o="' + esc(o) + '" data-s="' + st + '"' +
+        (categoryInfo ? ' title="' + esc(categoryInfo.label) + '" aria-label="' + esc(lab(o) + ', ' + categoryInfo.label) + '"' : '') +
+        ' aria-pressed="' + (st ? 'true' : 'false') + '">' + esc(lab(o)) + '</button>';
     });
     return s + '</div></div>';
   }
@@ -6905,7 +7108,7 @@ window.AN_LIB = (function () {
         });
       });
     });
-    formEl.querySelectorAll('input[data-k], textarea[data-k], select[data-k], textarea[data-emr], input[data-lab]').forEach(function (control) {
+    formEl.querySelectorAll('input[data-k], textarea[data-k], select[data-k], textarea[data-emr], input[data-lab], input[data-condition-med]').forEach(function (control) {
       var labelElement = control.closest('label');
       var labelText = (control.getAttribute('aria-label') || (labelElement && labelElement.textContent) || control.dataset.k || control.dataset.lab || 'Field').replace(/\s+/g, ' ').trim();
       var section = searchSection(control);
@@ -6926,6 +7129,11 @@ window.AN_LIB = (function () {
     searchResultsEl.hidden = !shown.length;
     searchInput.setAttribute('aria-expanded', shown.length ? 'true' : 'false');
     searchStatusEl.textContent = total ? (total > shown.length ? 'Showing ' + shown.length + ' of ' + total + ' matches. Refine your search for more.' : total + ' match' + (total === 1 ? '' : 'es') + '.') : 'No matching fields or options.';
+  }
+  function closeSearch() {
+    searchInput.value = '';
+    updateSearchResults('');
+    searchInput.blur();
   }
   searchInput.addEventListener('input', function () { updateSearchResults(searchInput.value); });
   searchInput.addEventListener('keydown', function (event) {
@@ -6954,11 +7162,16 @@ window.AN_LIB = (function () {
     if (!result) return;
     if (result.kind === 'option') {
       toggle(cur(), result.group, result.option);
-      refreshAuto(); schedule(); updateSearchResults(searchInput.value); searchInput.focus();
+      if (PMH_KEYS.indexOf(result.group) !== -1) refreshConditionMedicationInputs(cur());
+      var section = result.element.closest('details[data-sec]');
+      if (section) section.open = true;
+      refreshAuto(); schedule(); closeSearch();
+      result.element.focus({ preventScroll: true });
       return;
     }
     var section = result.element.closest('details[data-sec]');
     if (section) section.open = true;
+    closeSearch();
     result.element.scrollIntoView({ block: 'center', behavior: 'smooth' });
     result.element.focus({ preventScroll: true });
   });
@@ -6982,10 +7195,11 @@ window.AN_LIB = (function () {
     h += sec('Case', 'case', grid(txt(p, 'name', 'Name', 'an-s4', 'Last, First') + txt(p, 'last4', 'Last 4', 'an-s2', '1234') + txt(p, 'age', 'Age', 'an-s2', '', 'text') + txt(p, 'date', 'Date', 'an-s2') +
       txt(p, 'room', 'OR / location', 'an-s3') + txt(p, 'proc', 'Procedure', 'an-s5', 'e.g., Right total knee arthroplasty') + txt(p, 'surgeon', 'Surgeon', 'an-s4') +
       unitInput(p, 'ht', 'Height', 'hUnit', ['cm', 'in'], 'an-s3') + unitInput(p, 'wt', 'Weight', 'wUnit', ['kg', 'lb'], 'an-s3') + '<div class="an-field an-s4 an-auto" data-auto="bmi"></div>') +
-      chips(p, 'sex') + chips(p, 'pos') + chips(p, 'dispo') + chips(p, 'npo') + grid(txt(p, 'npoSolid', 'Last solids', 'an-s5', 'e.g., midnight') + txt(p, 'npoClear', 'Last clear liquids', 'an-s5', 'e.g., 0600')), true);
-    h += sec('History', 'hx', chips(p, 'allergy') + note(p, 'allergyNote', 'Allergy reactions', 1, 'e.g., penicillin: rash') + '<div class="an-subhead">Past medical history</div>' +
-      L.pmh.map(function (g) { return chips(p, g); }).join('') + note(p, 'pmhNote', 'History details', 2, 'e.g., EF 35%, stents 2021, A1c 8.1') +
-      '<div class="an-subhead">Medications</div>' + chips(p, L.meds[0]) + note(p, 'medsNote', 'Other home medications / instructions given', 2) +
+      chips(p, 'sex') + chips(p, 'pos') + chips(p, 'dispo') + chips(p, 'npo') + grid(txt(p, 'npoSolid', 'Last solids', 'an-s5', 'e.g., midnight') + txt(p, 'npoClear', 'Last clear liquids', 'an-s5', 'e.g., 0600')));
+    h += sec('History & medications', 'hx', chips(p, 'allergy') + note(p, 'allergyNote', 'Allergy reactions', 1, 'e.g., penicillin: rash') + '<div class="an-subhead">Medical history & related medications</div>' +
+      L.pmh.map(function (g) { return chips(p, g); }).join('') + '<div class="an-condition-medications" data-condition-medications>' + conditionMedicationInputs(p) + '</div>' +
+      note(p, 'pmhNote', 'Other medical history details', 2, 'e.g., EF 35%, stents 2021, A1c 8.1') +
+      note(p, 'medsNote', 'Other current medications (not linked to a history item)', 2, 'e.g., apixaban 5 mg PO BID; metoprolol 25 mg PO daily') +
       '<div class="an-subhead">Anesthesia and social history</div>' + chips(p, 'prior') + note(p, 'priorNote', 'Anesthesia history details', 1) + chips(p, 'social'));
     h += sec('Exam and risk', 'exam', '<div class="an-subhead">Vitals</div>' + grid(txt(p, 'bp', 'BP', 'an-s3', '120/80') + txt(p, 'hr', 'HR', 'an-s2') + txt(p, 'rr', 'RR', 'an-s2') + txt(p, 'spo2', 'SpO2 %', 'an-s2') + txt(p, 'temp', 'Temp', 'an-s3')) +
       '<div class="an-subhead">Airway</div>' + L.airway.map(function (g) { return chips(p, g); }).join('') +
@@ -6999,7 +7213,7 @@ window.AN_LIB = (function () {
     h += sec('Imaging and studies', 'img', '<div class="an-quick">' + L.studies.map(function (s) { return '<button type="button" class="an-chip an-quick-btn" data-ins="' + esc(s) + '">+ ' + esc(s) + '</button>'; }).join('') + '</div>' +
       '<div class="an-field an-wide"><label>Paste imaging, ECG, echo, and other study results<textarea data-k="studies" rows="5" placeholder="Paste reports here. Use the buttons above to add a labeled line.">' + esc(p.v.studies || '') + '</textarea></label></div>' +
       '<label class="an-check"><input type="checkbox" data-k="impOnly"' + (p.v.impOnly ? ' checked' : '') + '> Print the impression only when a pasted report has an "Impression:" section</label>');
-    h += sec('Anesthesia plan', 'plan', medicationLegend().outerHTML + chips(p, 'asa') + chips(p, EMERG) + L.plan.slice(1).map(function (g) { return chips(p, g); }).join('') + note(p, 'planNote', 'Plan comments', 3, 'e.g., Adductor canal block with ropivacaine; avoid long-acting opioids; extubate awake'));
+    h += sec('Anesthesia plan', 'plan', medicationLegend('an-med-legend-form').outerHTML + chips(p, 'asa') + chips(p, EMERG) + L.plan.slice(1).map(function (g) { return chips(p, g); }).join('') + note(p, 'planNote', 'Plan comments', 3, 'e.g., Adductor canal block with ropivacaine; avoid long-acting opioids; extubate awake'), true);
     return h;
   }
 
@@ -7034,7 +7248,7 @@ window.AN_LIB = (function () {
   /* ---------- tabs ---------- */
   function progress(p) {
     var any = function (gs) { return gs.some(function (g) { return Object.keys(p.c[g] || {}).length; }); };
-    return [!!(p.v.name && p.v.proc), any(['allergy', 'pmhCv', 'pmhPulm', 'pmhNeuro', 'pmhEndo', 'pmhGi', 'meds', 'prior', 'social']), !!(p.v.bp || p.v.hr), any(['mall', 'mouth', 'tmd', 'neck', 'jaw', 'dent', 'airOther']),
+    return [!!(p.v.name && p.v.proc), any(['allergy', 'pmhCv', 'pmhPulm', 'pmhNeuro', 'pmhEndo', 'pmhGi', 'prior', 'social']) || !!(p.v.medsNote || '').trim(), !!(p.v.bp || p.v.hr), any(['mall', 'mouth', 'tmd', 'neck', 'jaw', 'dent', 'airOther']),
       Object.keys(p.labs).some(function (k) { return p.labs[k]; }), !!(p.v.studies || '').trim(), any(['asa']), any(['tech']), any(['consent'])];
   }
   function renderTabs() {
@@ -7058,7 +7272,7 @@ window.AN_LIB = (function () {
     patients.forEach(function (p, i) {
       var w = el('div', 'an-wrap'), bar = el('div', 'an-wrap-bar');
       var lbl = el('span', 'an-wrap-label'); lbl.append(el('strong', '', 'Patient ' + (i + 1)), document.createTextNode(p.v.name ? ' · ' + p.v.name : ''));
-      var warn = el('span', 'an-overflow', 'Long entry exceeds one page; it may continue onto additional pages.'); warn.hidden = true;
+      var warn = el('span', 'an-overflow', 'Print scale reduced to keep this sheet on one page.'); warn.hidden = true;
       var cp = el('button', 'copy-button an-copy-one', 'Copy text'); cp.type = 'button'; cp.dataset.i = i;
       bar.append(lbl, warn, cp);
       var scale = el('div', 'an-scale'); var sheet = buildSheet(p); scale.append(sheet); w.append(bar, scale); prevEl.append(w);
@@ -7066,22 +7280,27 @@ window.AN_LIB = (function () {
     fit();
   }
   function fit() {
-    var limit = 10 * 96 + 2;
+    var limit = 10.4 * 96;
     prevEl.querySelectorAll('.an-wrap').forEach(function (w) {
       var sc = w.querySelector('.an-scale'), sh = sc.firstChild, avail = w.clientWidth, full = 7.9 * 96;
       if (!avail) return;
-      sc.style.zoom = 1; var over = sh.offsetHeight > limit;
-      w.querySelector('.an-overflow').hidden = !over; sh.classList.toggle('an-over', over);
-      var z = Math.min(1, avail / full); sc.style.zoom = z;
+      var printZoom = Math.min(1, limit / sh.offsetHeight);
+      sc.style.setProperty('--an-print-zoom', printZoom);
+      sc.style.setProperty('--an-print-height', (sh.offsetHeight * printZoom) + 'px');
+      w.querySelector('.an-overflow').hidden = printZoom >= 0.999;
+      sh.classList.toggle('an-over', printZoom < 0.999);
+      var screenZoom = Math.min(1, avail / full, printZoom);
+      sc.style.height = (sh.offsetHeight * screenZoom) + 'px';
+      sc.style.transform = 'scale(' + screenZoom + ')';
     });
   }
   window.addEventListener('resize', function () { clearTimeout(fit._t); fit._t = setTimeout(fit, 100); });
+  window.addEventListener('beforeprint', fit);
 
   /* ---------- events ---------- */
   function toggle(p, g, o) {
     var G = GROUPS[g], c = p.c[g] || (p.c[g] = {}), s = c[o] || 0;
     if (G.m === 'single') { Object.keys(c).forEach(function (k) { delete c[k]; }); if (!s) c[o] = 1; }
-    else if (G.m === 'tri') { s = (s + 1) % 3; if (s) c[o] = s; else delete c[o]; }
     else { if (s) delete c[o]; else c[o] = 1; }
     if (g === 'allergy') {
       if (c['NKDA'] && o === 'NKDA') Object.keys(c).forEach(function (k) { if (k !== 'NKDA') delete c[k]; });
@@ -7101,10 +7320,19 @@ window.AN_LIB = (function () {
     }
     if (t.dataset.expand) { formEl.querySelectorAll('details[data-sec]').forEach(function (d) { d.open = t.dataset.expand === '1'; }); return; }
     if (t.id === 'an-remove') { removePatient(); return; }
-    if (t.classList.contains('an-chip') && t.dataset.g) { toggle(p, t.dataset.g, t.dataset.o); refreshAuto(); schedule(); }
+    if (t.classList.contains('an-chip') && t.dataset.g) {
+      toggle(p, t.dataset.g, t.dataset.o);
+      if (PMH_KEYS.indexOf(t.dataset.g) !== -1) refreshConditionMedicationInputs(p);
+      refreshAuto(); schedule();
+      if (searchInput.value) {
+        closeSearch();
+        t.focus({ preventScroll: true });
+      }
+    }
   });
   formEl.addEventListener('input', function (e) {
     var p = cur(), t = e.target;
+    if (t.matches('[data-condition-med]')) { p.conditionMeds[t.dataset.conditionMed] = t.value; schedule(); return; }
     if (t.matches('[data-emr]')) { clearTimeout(t._t); t._t = setTimeout(function () { p.emrText = t.value; var n = applyPaste(p, t.value);
       p._labMsg = !t.value.trim() ? '' : n ? 'Applied ' + n + ' lab result' + (n === 1 ? '' : 's') + '.' + (p.labNote ? ' ' + p.labNote : '') : 'No recognized lab names with numeric results yet.';
       formEl.querySelectorAll('input[data-lab]').forEach(function (i) { i.value = p.labs[i.dataset.lab] || ''; }); refreshLabFlags(); refreshAuto(); setLabStatus(); schedule(); }, 120); return; }
