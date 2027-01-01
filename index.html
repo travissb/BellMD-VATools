@@ -2081,6 +2081,28 @@ html[data-theme="dark"] .epic-wild.has {
 .epic-bar {
   margin-top: 8px;
 }
+
+@media screen and (max-width: 900px) {
+  .workspace-panel { padding: 12px; }
+  .tool-tabs { overflow-x: auto; flex-wrap: nowrap; padding-left: 12px; padding-right: 12px; scrollbar-width: none; }
+  .tool-tabs::-webkit-scrollbar { display: none; }
+  .tool-tab { flex: 0 0 auto; padding: 9px 11px; }
+  #exam-note-panel .workspace, #ros-panel .workspace { grid-template-columns: minmax(0, 1fr); }
+  #exam-note-panel .rail, #ros-panel .rail { position: static; }
+  #exam-note-panel .system-nav, #ros-panel .system-nav { display: flex; gap: 4px; overflow-x: auto; padding: 8px; }
+  #exam-note-panel .system-link, #ros-panel .system-link { width: auto; min-width: max-content; flex: 0 0 auto; }
+  #exam-note-panel .system-link .system-state, #ros-panel .system-link .system-state,
+  #exam-note-panel .rail-heading p, #ros-panel .rail-heading p,
+  #exam-note-panel .rail-foot, #ros-panel .rail-foot { display: none; }
+  #exam-note-panel .preview, #ros-panel .preview {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    max-width: none;
+    max-height: none;
+    margin-top: 10px;
+  }
+}
 </style>
 </head>
 <body>
