@@ -3075,6 +3075,7 @@ html[data-theme="dark"] .epic-wild.has {
     }
 
     const imagingTitlePrefixes = [
+      "URINALYSIS", "URINEANALYSIS", "URINEDIPSTICK", "URINEMICROSCOPY",
       "CTABDOMENPELVIS", "CTABDPEL", "CTAP", "CTCHESTABDOMENPELVIS", "CTCAP", "CTCHEST", "CTHEAD", "CTBRAIN", "CTSPINE", "CTNECK", "CTPELVIS", "CTABD", "CTPE", "CTPA", "CTANGIO", "CTA", "CTV",
       "MRCP", "MRI", "MRA", "MRV", "CXR", "CHESTXRAY", "CHESTRADIOGRAPH", "KUB", "AXR", "ABDOMINALXRAY", "XR", "XRY",
       "ULTRASOUND", "USG", "US", "ECHO", "TTE", "TEE", "EKG", "ECG", "PETCT", "PET", "NM", "VQSCAN",
@@ -3088,7 +3089,11 @@ html[data-theme="dark"] .epic-wild.has {
     function isImagingMicroTitle(title) {
       const normalized = title.replace(/[^a-z0-9]/gi, "").toLocaleUpperCase();
       return imagingTitlePrefixes.some((alias) => normalized.startsWith(alias))
-        || /\b(?:computed tomography|magnetic resonance(?: imaging)?|radiograph(?:y)?|x[ -]?ray|ultrasound|ultrasonography|sonograph(?:y|ic)|sonogram|echocardiograph(?:y|ic|am)?|electrocardiogram|mammograph(?:y|ic)|mammogram|fluoroscop(?:y|ic)|dexa|dxa|bone density|bone scan|nuclear medicine|angiograph(?:y|ic|am)|myelogram|arthrogram|venogram|ct|cta|ctv|mri|mra|mrv|mrcp|xr|xry|usg|us|echo|tte|tee|ekg|ecg|pet|nm|vq)\b/i.test(title);
+        || /\b(?:urinalysis|urine\s+(?:analysis|dipstick|microscopy|microscopic(?:\s+examination?)?)|ua|computed tomography|magnetic resonance(?: imaging)?|radiograph(?:y)?|x[ -]?ray|ultrasound|ultrasonography|sonograph(?:y|ic)|sonogram|echocardiograph(?:y|ic|am)?|electrocardiogram|mammograph(?:y|ic)|mammogram|fluoroscop(?:y|ic)|dexa|dxa|bone density|bone scan|nuclear medicine|angiograph(?:y|ic|am)|myelogram|arthrogram|venogram|ct|cta|ctv|mri|mra|mrv|mrcp|xr|xry|usg|us|echo|tte|tee|ekg|ecg|pet|nm|vq)\b/i.test(title);
+    }
+
+    function isUrinalysisTitle(title) {
+      return /\b(?:urinalysis|urine\s+(?:analysis|dipstick|microscopy|microscopic(?:\s+examination?)?)|ua)\b/i.test(title);
     }
 
     function isMicrobiologyTitle(title) {
@@ -3355,18 +3360,19 @@ html[data-theme="dark"] .epic-wild.has {
           return !representedInTable && selected.findIndex((candidate) =>
             candidate.toLocaleLowerCase().replace(/\s+/g, " ").trim() === normalized) === index;
         });
-        const summary = normalizedSelected.join(" ");
         const rawText = report.lines.filter((line) => !isFormattingDivider(line) && !metadataLine.test(line)
           && !(susceptibility.length && susceptibilitySourceLines.has(line))
           && (!report.title || line.toLocaleLowerCase() !== report.title.toLocaleLowerCase())).join("\n");
+        const urinalysisReport = isUrinalysisTitle(report.title || report.lines[0] || "");
+        const summary = urinalysisReport ? rawText : normalizedSelected.join(" ");
         return {
           title: report.title,
           date: report.date,
           summary: summary || rawText,
           susceptibility,
-          usedRawFallback: !summary && Boolean(rawText),
-          includedUnparsedText: !summary && Boolean(rawText),
-          recognized: selected.length > 0 || susceptibility.length > 0
+          usedRawFallback: !urinalysisReport && !summary && Boolean(rawText),
+          includedUnparsedText: urinalysisReport || !summary && Boolean(rawText),
+          recognized: selected.length > 0 || susceptibility.length > 0 || urinalysisReport && Boolean(rawText)
         };
       }).filter((report) => report.title || report.date || report.summary);
     }
@@ -3504,6 +3510,29 @@ html[data-theme="dark"] .epic-wild.has {
       return svg;
     }
 
+    const additionalLabPanels = [
+      { label: "Hematology", pattern: /^(?:(?:rbc|redbloodcells?|mcv|mchc?|rdw|mpv|immaturegranulocytes?|nucleatedrbc|anc)|(?:(?:abs|absolute)?(?:neutrophils?|lymphocytes?|monocytes?|eosinophils?|basophils?)(?:abs|absolute)?))\b/ },
+      { label: "Chemistry", pattern: /^(?:aniongap|egfr|estimatedgfr|osmolality|uricacid|lactate)\b/ },
+      { label: "Liver", pattern: /^(?:ast|alt|alp|alkalinephosphatase|bilirubin|totalbilirubin|directbilirubin|indirectbilirubin|albumin|totalprotein|globulin|ggt|gammaglutamyltransferase)\b/ },
+      { label: "Coagulation", pattern: /^(?:pt|inr|ptt|aptt|fibrinogen|ddimer)\b/ },
+      { label: "Cardiac", pattern: /^(?:troponin(?:i|t|hs|highsensitivity)?|bnp|ntprobnp|ckmb)\b/ },
+      { label: "Urinalysis", pattern: /^(?:urine|urinalysis|specificgravity|nitrite|leukocyteesterase|ketones?|urobilinogen)\b/ }
+    ];
+
+    function groupAdditionalLabs(labs) {
+      const groups = new Map();
+      for (const lab of labs) {
+        const name = lab.name.split(/\s*[:=]\s*/, 1)[0]
+          .replace(/\([^)]*\)/g, " ")
+          .toLocaleLowerCase()
+          .replace(/[^a-z0-9]/g, "");
+        const panel = additionalLabPanels.find((candidate) => candidate.pattern.test(name))?.label || "Other";
+        if (!groups.has(panel)) groups.set(panel, []);
+        groups.get(panel).push(lab);
+      }
+      return groups;
+    }
+
     function makePreRoundsSheet(card) {
       const sheet = document.createElement("article");
       sheet.className = "pre-rounds-sheet";
@@ -3628,17 +3657,24 @@ html[data-theme="dark"] .epic-wild.has {
         additionalCell.append(additionalHeading);
         const additionalList = document.createElement("div");
         additionalList.style.display = "grid";
-        additionalList.style.gridTemplateColumns = "repeat(2, minmax(0, 1fr))";
-        additionalList.style.gap = "2px 10px";
-        for (const lab of additionalLabs) {
-          const result = document.createElement("div");
-          const name = document.createElement("strong");
-          name.textContent = `${lab.name}: `;
-          result.append(name);
-          if (lab.value) result.append(document.createTextNode(lab.value));
-          if (lab.unit) result.append(document.createTextNode(` ${lab.unit}`));
-          if (lab.referenceRange) result.append(document.createTextNode(` ${lab.referenceRange}`));
-          additionalList.append(result);
+        additionalList.style.gap = "2px";
+        for (const [panel, labs] of groupAdditionalLabs(additionalLabs)) {
+          const panelGroup = document.createElement("div");
+          const panelHeading = document.createElement("strong");
+          panelHeading.textContent = `${panel}: `;
+          panelGroup.append(panelHeading);
+          labs.forEach((lab, index) => {
+            const result = document.createElement("span");
+            const name = document.createElement("strong");
+            name.textContent = `${lab.name}: `;
+            result.append(name);
+            if (lab.value) result.append(document.createTextNode(lab.value));
+            if (lab.unit) result.append(document.createTextNode(` ${lab.unit}`));
+            if (lab.referenceRange) result.append(document.createTextNode(` ${lab.referenceRange}`));
+            panelGroup.append(result);
+            if (index < labs.length - 1) panelGroup.append(document.createTextNode(" · "));
+          });
+          additionalList.append(panelGroup);
         }
         additionalCell.append(additionalList);
       }
