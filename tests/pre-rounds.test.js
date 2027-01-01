@@ -1,0 +1,128 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const path = require("node:path");
+const test = require("node:test");
+
+const html = fs.readFileSync(path.join(__dirname, "..", "index.html"), "utf8");
+const labFields = [
+  ["Na", "na"], ["K", "k"], ["Cl", "cl"], ["HCO3", "hco3"],
+  ["BUN", "bun"], ["Cr", "cr"], ["Gluc", "gluc"], ["Ca", "ca"],
+  ["Mg", "mg"], ["PO4", "po4"], ["WBC", "wbc"], ["Hgb", "hgb"],
+  ["Hct", "hct"], ["Plts", "plts"]
+];
+
+function extractBetween(startMarker, endMarker) {
+  const start = html.indexOf(startMarker);
+  const end = html.indexOf(endMarker, start);
+  assert.notEqual(start, -1, `Missing source marker: ${startMarker}`);
+  assert.notEqual(end, -1, `Missing source marker: ${endMarker}`);
+  return html.slice(start, end);
+}
+
+const labParserSource = extractBetween(
+  "    const emrLabAliases = new Map([",
+  "    const imagingTitlePrefixes = ["
+);
+const createLabParser = new Function(
+  "preRoundsLabFields",
+  "isImagingMicroTitle",
+  "window",
+  `${labParserSource}\nreturn { parseEmrLabs, parseCustomLabAliases, customEmrLabAliases, parseLabReferenceRange, labRangeFlag };`
+);
+const labs = createLabParser(labFields, () => false, {});
+
+const imagingParserSource = extractBetween(
+  "    const imagingTitlePrefixes = [",
+  "    function applyEmrLabs(card)"
+);
+const parseImagingMicro = new Function(`${imagingParserSource}\nreturn parseImagingMicro;`)();
+
+test("parses standard lab results and source reference ranges", () => {
+  const result = labs.parseEmrLabs([
+    "Sodium: 129 mmol/L (135 - 145)",
+    "WBC: 15 K/uL (< 11)",
+    "Creatinine: 0.4 mg/dL (≥ 0.6)"
+  ].join("\n"));
+
+  assert.equal(result.parsed.get("na"), "129");
+  assert.equal(result.parsed.get("wbc"), "15");
+  assert.deepEqual(result.referenceRanges.get("na"), [135, 145]);
+  assert.deepEqual(result.referenceRanges.get("wbc"), [Number.NEGATIVE_INFINITY, 11, false, true]);
+  assert.deepEqual(result.referenceRanges.get("cr"), [0.6, Number.POSITIVE_INFINITY, false, false]);
+  assert.equal(labs.labRangeFlag("129", result.referenceRanges.get("na")), "lo");
+  assert.equal(labs.labRangeFlag("140", result.referenceRanges.get("na")), "");
+  assert.equal(labs.labRangeFlag("15", result.referenceRanges.get("wbc")), "hi");
+  assert.equal(labs.labRangeFlag("11", result.referenceRanges.get("wbc")), "hi");
+  assert.equal(labs.labRangeFlag("0.4", result.referenceRanges.get("cr")), "lo");
+});
+
+test("parses reference ranges from delimited lab exports", () => {
+  const result = labs.parseEmrLabs(
+    "Test Name,Result,Units,Reference Range\nSodium,129,mmol/L,135 - 145\nPotassium,5.8,mmol/L,3.5 - 5.1"
+  );
+
+  assert.equal(result.parsed.get("na"), "129");
+  assert.equal(result.parsed.get("k"), "5.8");
+  assert.deepEqual(result.referenceRanges.get("k"), [3.5, 5.1]);
+});
+
+test("validates configurable aliases and applies custom mappings", () => {
+  const configured = labs.parseCustomLabAliases("Serum sodium = na\n# local name\nLocal potassium = k");
+  assert.deepEqual(configured.errors, []);
+  labs.customEmrLabAliases.clear();
+  configured.aliases.forEach((field, alias) => labs.customEmrLabAliases.set(alias, field));
+
+  const result = labs.parseEmrLabs("Serum sodium: 131 mmol/L (135-145)\nLocal potassium: 4.1 mmol/L (3.5-5.1)");
+  assert.equal(result.parsed.get("na"), "131");
+  assert.equal(result.parsed.get("k"), "4.1");
+  assert.deepEqual(labs.parseCustomLabAliases("Alias = nonexistent").errors.length, 1);
+
+  const override = labs.parseCustomLabAliases("Sodium = k");
+  labs.customEmrLabAliases.clear();
+  override.aliases.forEach((field, alias) => labs.customEmrLabAliases.set(alias, field));
+  const overridden = labs.parseEmrLabs("Sodium: 4.2 (3.5-5.1)");
+  assert.equal(overridden.parsed.has("na"), false);
+  assert.equal(overridden.parsed.get("k"), "4.2");
+  labs.customEmrLabAliases.clear();
+});
+
+test("preserves full urinalysis text", () => {
+  const [report] = parseImagingMicro([
+    "Urinalysis",
+    "Leukocyte esterase: 2+",
+    "Nitrite: Negative",
+    "WBC: 20-50 /hpf",
+    "Bacteria: Moderate"
+  ].join("\n"));
+
+  assert.equal(report.title, "Urinalysis");
+  assert.equal(report.recognized, true);
+  assert.match(report.summary, /Leukocyte esterase: 2\+/);
+  assert.match(report.summary, /WBC: 20-50 \/hpf/);
+});
+
+test("summarizes imaging and suppresses case-insensitive duplicate findings", () => {
+  const [report] = parseImagingMicro([
+    "CT Chest",
+    "Impression:",
+    "Stable pulmonary nodule.",
+    "stable pulmonary nodule."
+  ].join("\n"));
+
+  assert.equal(report.title, "CT Chest");
+  assert.equal(report.summary, "Stable pulmonary nodule.");
+});
+
+test("extracts susceptibility results from culture reports", () => {
+  const [report] = parseImagingMicro([
+    "Urine Culture",
+    "Organism 1: Escherichia coli",
+    "Antibiotic\tInterpretation\tMIC",
+    "Nitrofurantoin\tS\t<=16"
+  ].join("\n"));
+
+  assert.equal(report.susceptibility.length, 1);
+  assert.equal(report.susceptibility[0].antibiotic, "Nitrofurantoin");
+  assert.equal(report.susceptibility[0].interpretation, "S");
+  assert.equal(report.susceptibility[0].mic, "<=16");
+});

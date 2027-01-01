@@ -581,6 +581,13 @@
     .pr-tab-bar i.on { background: var(--brand-green); }
 
     .pre-rounds-patients { display: grid; padding: 0 14px 14px; }
+    .pre-rounds-lab-settings { margin: 0 0 14px; padding: 9px 12px; border: 1px solid var(--line); background: var(--surface-head); }
+    .pre-rounds-lab-settings summary { color: var(--ink); font-weight: 700; cursor: pointer; }
+    .pre-rounds-lab-settings p { margin: 6px 0; color: var(--muted); font-size: 12px; }
+    .pre-rounds-lab-settings label { display: block; margin: 6px 0 3px; font-size: 12px; font-weight: 600; }
+    .pre-rounds-lab-settings textarea { display: block; width: 100%; min-height: 64px; padding: 7px 9px; color: var(--ink); background: var(--field-bg); border: 1px solid var(--line); font: inherit; resize: vertical; }
+    .pre-rounds-lab-settings-actions { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
+    #pre-rounds-lab-alias-status { font-size: 12px; }
     .pre-rounds-patient-form[hidden] { display: none; }
     .pre-rounds-patient-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 0 2px; margin-bottom: 8px; }
     .pre-rounds-patient-heading h3 { margin: 0; font-size: 16px; }
@@ -978,7 +985,7 @@
       #ros-panel:not([hidden]) .note-output { color: #000; }
 
       /* Pre-Rounds print: 2 sheets per portrait Letter page */
-      #pre-rounds-panel > .encounter-bar, #pre-rounds-panel > .pre-rounds-intro,
+      #pre-rounds-panel > .encounter-bar, #pre-rounds-panel > .pre-rounds-intro, #pre-rounds-panel > .pre-rounds-lab-settings,
       .pre-rounds-input-panel, .pre-rounds-toolbar, .pre-rounds-sheet-actions, .pre-rounds-status { display: none !important; }
       .pre-rounds-layout { display: block; }
       .pre-rounds-output-panel { padding: 0; border: 0; background: #fff !important; }
@@ -2258,6 +2265,16 @@ html[data-theme="dark"] .epic-wild.has {
       <div class="encounter-tag">ROUNDING SHEETS</div>
     </section>
     <p class="pre-rounds-intro">Enter or paste information into the matching fields. Each patient gets a separate sheet in the preview; copy an individual sheet or all sheets into Word, or print the full set.</p>
+    <details class="pre-rounds-lab-settings">
+      <summary>Customize lab aliases</summary>
+      <p>Use one alias per line in the form <code>local test name = field</code>. Available fields: na, k, cl, hco3, bun, cr, gluc, ca, mg, po4, wbc, hgb, hct, plts. Custom aliases override built-in names.</p>
+      <label for="pre-rounds-lab-aliases">Custom aliases</label>
+      <textarea id="pre-rounds-lab-aliases" rows="3" placeholder="Serum sodium = na&#10;Local potassium = k"></textarea>
+      <div class="pre-rounds-lab-settings-actions">
+        <button class="quiet-button" id="apply-pre-rounds-lab-aliases" type="button">Apply aliases</button>
+        <span id="pre-rounds-lab-alias-status" role="status"></span>
+      </div>
+    </details>
     <div class="pre-rounds-layout">
       <section class="panel pre-rounds-input-panel" aria-labelledby="pre-rounds-input-heading">
         <div class="pre-rounds-toolbar">
@@ -2943,18 +2960,87 @@ html[data-theme="dark"] .epic-wild.has {
       ["hematocrit", "hct"], ["haematocrit", "hct"], ["hct", "hct"],
       ["platelet count", "plts"], ["platelets", "plts"], ["platelet", "plts"], ["plt count", "plts"], ["plt", "plts"], ["plts", "plts"]
     ].map(([name, field]) => [name.replace(/[^a-z0-9]/g, ""), field]));
+    const customEmrLabAliases = new Map();
+    const emrLabFields = new Set(preRoundsLabFields.map(([, field]) => field));
+    const normalizeLabName = (value) => value.replace(/\[[^\]]*\]/g, " ")
+      .replace(/\([^)]*\)/g, " ")
+      .replace(/\s+(?:in\s+)?(?:serum|plasma|blood|whole blood)(?:\s+or\s+(?:serum|plasma))?\s*$/i, "")
+      .replace(/\s+(?:count|calculated|automated|manual)\s*$/i, "")
+      .replace(/[^a-z0-9]/gi, "")
+      .toLocaleLowerCase();
+
+    function resolveEmrLabField(name) {
+      const normalized = normalizeLabName(name);
+      return customEmrLabAliases.get(normalized) || emrLabAliases.get(normalized);
+    }
+
+    function parseCustomLabAliases(text) {
+      const aliases = new Map();
+      const errors = [];
+      text.split(/\r?\n/).forEach((line, index) => {
+        if (!line.trim() || /^\s*#/.test(line)) return;
+        const match = line.match(/^\s*(.+?)\s*=\s*([a-z][a-z0-9_-]*)\s*$/i);
+        if (!match) {
+          errors.push(`Line ${index + 1}: use alias = field.`);
+          return;
+        }
+        const alias = normalizeLabName(match[1]);
+        const field = match[2].toLocaleLowerCase();
+        if (!alias || !emrLabFields.has(field)) {
+          errors.push(`Line ${index + 1}: use a non-empty alias and one of the listed fields.`);
+          return;
+        }
+        if (aliases.has(alias)) {
+          errors.push(`Line ${index + 1}: duplicate alias.`);
+          return;
+        }
+        aliases.set(alias, field);
+      });
+      return { aliases, errors };
+    }
+
+    function parseLabReferenceRange(value) {
+      const range = String(value || "").replace(/,/g, "").replace(/[–—−]/g, "-").replace(/≤/g, "<=").replace(/≥/g, ">=").trim();
+      const number = "-?\\d+(?:\\.\\d+)?";
+      const pair = range.match(new RegExp(`(${number})\\s*(?:-|\\bto\\b|\\bthrough\\b)\\s*(${number})`, "i"));
+      if (pair) {
+        const lower = Number(pair[1]);
+        const upper = Number(pair[2]);
+        return lower <= upper ? [lower, upper] : null;
+      }
+      const bound = range.match(new RegExp(`(?:^|[\\s:(])([<>]=?)\\s*(${number})`, "i"));
+      if (!bound) return null;
+      const limit = Number(bound[2]);
+      return bound[1].startsWith(">")
+        ? [limit, Number.POSITIVE_INFINITY, bound[1] === ">", false]
+        : [Number.NEGATIVE_INFINITY, limit, false, bound[1] === "<"];
+    }
+
+    function labRangeFlag(value, range) {
+      const number = Number(String(value || "").replace(/,/g, "").replace(/^[<>]=?/, "").trim());
+      if (!range || !Number.isFinite(number)) return "";
+      return number > range[1] || range[3] && number === range[1]
+        ? "hi"
+        : number < range[0] || range[2] && number === range[0] ? "lo" : "";
+    }
+    window.preRoundsLabRangeFlag = labRangeFlag;
+
+    function extractReferenceRange(remainder) {
+      const parenthetical = remainder.match(/\(([^)]*\d[^)]*)\)/);
+      if (parenthetical) return parenthetical[1].trim();
+      const range = remainder.match(/(?:^|\s)((?:[<>]=?\s*)?-?\d+(?:\.\d+)?\s*(?:-|–|—|−|\bto\b|\bthrough\b)\s*-?\d+(?:\.\d+)?)(?=\s|$)/i);
+      if (range) return range[1].trim();
+      const bound = remainder.match(/(?:^|[\s:(])((?:<=|>=|<|>)\s*-?\d+(?:\.\d+)?)(?=\s|$)/);
+      return bound ? bound[1].trim() : "";
+    }
 
     function parseEmrLabs(text) {
       const parsed = new Map();
+      const referenceRanges = new Map();
       const unrecognized = [];
       const labNumberPattern = "(?:[<>]=?)?\\s*-?(?:\\d{1,3}(?:,\\d{3})+|\\d+)(?:\\.\\d+)?(?:[eE][+-]?\\d+)?(?:\\s*(?:HH|LL|H|L|A|\\*))?";
       const numericResult = new RegExp(`^${labNumberPattern}$`, "i");
       const normalizeHeader = (value) => value.replace(/[^a-z0-9]/gi, "").toLocaleLowerCase();
-      const normalizeLabName = (value) => normalizeHeader(value
-        .replace(/\[[^\]]*\]/g, " ")
-        .replace(/\([^)]*\)/g, " ")
-        .replace(/\s+(?:in\s+)?(?:serum|plasma|blood|whole blood)(?:\s+or\s+(?:serum|plasma))?\s*$/i, "")
-        .replace(/\s+(?:count|calculated|automated|manual)\s*$/i, ""));
       const normalizeLabValue = (value) => {
         const normalized = value.trim().replace(/≤/g, "<=").replace(/≥/g, ">=");
         const match = normalized.match(/^(?:[<>]=?)?\s*-?(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?(?:[eE][+-]?\d+)?/);
@@ -2966,16 +3052,19 @@ html[data-theme="dark"] .epic-wild.has {
           .map((match) => (match[1] ?? match[2] ?? "").replace(/""/g, '"').trim());
       };
       const addResult = (name, value, remainder, metadata = {}) => {
-        const normalizedName = normalizeLabName(name);
-        const field = emrLabAliases.get(normalizedName);
-        const referenceRange = metadata.referenceRange || remainder.match(/\([^)]*\)/)?.[0] || "";
+        const field = resolveEmrLabField(name);
+        const referenceRange = metadata.referenceRange || extractReferenceRange(remainder);
         const unit = metadata.unit || remainder
           .replace(/\([^)]*\)/g, " ")
+          .replace(referenceRange, " ")
           .replace(/\b[HL]\b/g, " ")
           .replace(/\s+/g, " ")
           .trim();
         if (field) {
           parsed.set(field, normalizeLabValue(value));
+          const range = parseLabReferenceRange(referenceRange);
+          if (range) referenceRanges.set(field, range);
+          else referenceRanges.delete(field);
         } else {
           unrecognized.push({ name: name.trim(), value: normalizeLabValue(value), unit, referenceRange });
         }
@@ -3021,7 +3110,7 @@ html[data-theme="dark"] .epic-wild.has {
           const nameIndex = dated ? 1 : 0;
           const resultIndex = columns.findIndex((column, index) => index > nameIndex && numericResult.test(column));
           const name = columns[nameIndex] || "";
-          if (resultIndex > nameIndex && emrLabAliases.has(normalizeLabName(name))) {
+          if (resultIndex > nameIndex && resolveEmrLabField(name)) {
             const remainder = columns.slice(resultIndex + 1).join(" ").trim();
             const referenceRange = remainder.match(/\([^)]*\)/)?.[0] || "";
             const unit = referenceRange ? remainder.slice(0, remainder.indexOf(referenceRange)).trim() : remainder;
@@ -3030,7 +3119,7 @@ html[data-theme="dark"] .epic-wild.has {
           }
         }
         const normalizedLine = normalizeLabName(line.replace(/:$/, ""));
-        if (emrLabAliases.has(normalizedLine)) {
+        if (resolveEmrLabField(normalizedLine)) {
           pendingName = line.replace(/:$/, "").trim();
           continue;
         }
@@ -3071,7 +3160,7 @@ html[data-theme="dark"] .epic-wild.has {
         }
         addResult(match[1].replace(/[:=]\s*$/, ""), match[2], match[3].trim());
       }
-      return { parsed, unrecognized };
+      return { parsed, referenceRanges, unrecognized };
     }
 
     const imagingTitlePrefixes = [
@@ -3101,6 +3190,34 @@ html[data-theme="dark"] .epic-wild.has {
       return /\b(?:microbiology|antimicrobial\s+(?:susceptibility|sensitivity)|sensitivity|antibiogram|culture|gram\s+stain|MRSA|VRE|C\s*\.?\s*diff(?:icile)?|stool\s+op|ova\s+and\s+parasite|GI\s+panel|GI\s+PCR|GI\s+pathogen|RVP|respiratory.*panel|respiratory\s+PCR|COVID|flu(?:enza)?|RSV|H\.?\s*pylori|legionella|pneumoniae|PCR|NAAT)\b/i.test(title)
         || /^(?:BLOODCX|BCX|URINECX|UCX|SPUTUMCX|WOUNDCX|STOOLCX|AFBCX|FUNGALCX|CSFCX|CDIFF|STOOLOP|OVAANDPARASITE|GIPANEL|GIPCR|GIPATHOGEN|RESPIRATORYVIRALPANEL|RESPIRATORYPCR)/.test(normalized);
     }
+
+    const susceptibilityInterpretations = new Map([
+      ["s", "S"], ["sus", "S"], ["susc", "S"], ["susceptible", "S"], ["sensitive", "S"],
+      ["i", "I"], ["inter", "I"], ["intermediate", "I"],
+      ["r", "R"], ["res", "R"], ["resistant", "R"],
+      ["sdd", "SDD"], ["susceptible dose dependent", "SDD"], ["susceptible dose-dependent", "SDD"], ["dose dependent", "SDD"],
+      ["ns", "NS"], ["non susceptible", "NS"], ["nonsusceptible", "NS"], ["not susceptible", "NS"]
+    ]);
+    const micPattern = /(?:(?:<=|>=|<|>|≤|≥)\s*)?-?\d+(?:[.,]\d+)?(?:\s*[/–-]\s*\d+(?:[.,]\d+)?)?(?:\s*(?:mcg\/?m?l|µg\/?m?l|μg\/?m?l|ug\/?m?l|mg\/?l|mg\/?ml|mmol\/?l|g\/?l))?/i;
+    const susceptibilityInterpretationPattern = /\b(susceptible\s+dose[- ]+dependent|dose[- ]+dependent|non[- ]?susceptible|not\s+susceptible|susceptible|sensitive|intermediate|resistant|sdd|sus|susc|inter|res|ns|[SIR])\b/gi;
+    const susceptibilityMicCapturePattern = new RegExp(`(^|\\s)(${micPattern.source})(?=\\s|$)`, "i");
+    const normalizeInterpretation = (value) => {
+      const normalized = value.toLocaleLowerCase().replace(/[()[\]]/g, " ").replace(/[.,]+$/g, "").replace(/\s+/g, " ").trim();
+      return susceptibilityInterpretations.get(normalized);
+    };
+    const getMicValue = (value) => {
+      const clean = value.replace(/^(?:mic|minimum inhibitory concentration)\s*[:=]?\s*/i, "").trim();
+      const match = clean.match(micPattern);
+      return match && !clean.slice(match.index + match[0].length).trim() ? match[0].trim() : "";
+    };
+    const isSusceptibilityHeader = (line) => {
+      const columns = line.split(/[\t|,;]+|\s{2,}/).map((column) => column.replace(/[:()[\]]/g, "").trim().toLocaleLowerCase());
+      const headerTerms = columns.map((column) => column.replace(/[^a-z/]/g, ""));
+      const hasDrug = headerTerms.some((column) => /^(?:antibiotic|antimicrobial|drug|agent|name)$/.test(column));
+      const hasInterpretation = headerTerms.some((column) => /^(?:result|interpretation|susc|sir|sensitive|susceptible|resistant|s\/i\/r)$/.test(column));
+      const hasMic = headerTerms.some((column) => /^(?:mic|minimuminhibitoryconcentration|concentration)$/.test(column));
+      return hasDrug && (hasInterpretation || hasMic) || /^(?:antibiotic|antimicrobial|drug|agent).*(?:mic|interpretation|susceptibility|s\/i\/r|sir)/i.test(line);
+    };
 
     function parseImagingMicro(text) {
       const datePattern = /\b(?:\d{4}-\d{2}-\d{2}(?:[ T]\d{2}:\d{2}(?::\d{2})?)?|\d{1,2}[/-]\d{1,2}[/-]\d{2,4}|(?:Jan(?:uary)?|Feb(?:ruary)?|Mar(?:ch)?|Apr(?:il)?|May|Jun(?:e)?|Jul(?:y)?|Aug(?:ust)?|Sep(?:tember)?|Oct(?:ober)?|Nov(?:ember)?|Dec(?:ember)?)\s+\d{1,2},?\s+\d{4})\b/i;
@@ -3204,35 +3321,10 @@ html[data-theme="dark"] .epic-wild.has {
         const susceptibility = [];
         const susceptibilitySourceLines = new Set();
         let currentOrganism = "";
-        const normalizeInterpretation = (value) => {
-          const normalized = value.toLocaleLowerCase().replace(/[()[\]]/g, " ").replace(/[.,]+$/g, "").replace(/\s+/g, " ").trim();
-          return new Map([
-            ["s", "S"], ["sus", "S"], ["susc", "S"], ["susceptible", "S"], ["sensitive", "S"],
-            ["i", "I"], ["inter", "I"], ["intermediate", "I"],
-            ["r", "R"], ["res", "R"], ["resistant", "R"],
-            ["sdd", "SDD"], ["susceptible dose dependent", "SDD"], ["susceptible dose-dependent", "SDD"], ["dose dependent", "SDD"],
-            ["ns", "NS"], ["non susceptible", "NS"], ["nonsusceptible", "NS"], ["not susceptible", "NS"]
-          ]).get(normalized);
-        };
-        const micPattern = /(?:(?:<=|>=|<|>|≤|≥)\s*)?-?\d+(?:[.,]\d+)?(?:\s*[/–-]\s*\d+(?:[.,]\d+)?)?(?:\s*(?:mcg\/?m?l|µg\/?m?l|μg\/?m?l|ug\/?m?l|mg\/?l|mg\/?ml|mmol\/?l|g\/?l))?/i;
-        const getMicValue = (value) => {
-          const clean = value.replace(/^(?:mic|minimum inhibitory concentration)\s*[:=]?\s*/i, "").trim();
-          const match = clean.match(micPattern);
-          return match && !clean.slice(match.index + match[0].length).trim() ? match[0].trim() : "";
-        };
-        const isSusceptibilityHeader = (line) => {
-          const columns = line.split(/[\t|,;]+|\s{2,}/).map((column) => column.replace(/[:()[\]]/g, "").trim().toLocaleLowerCase());
-          const headerTerms = columns.map((column) => column.replace(/[^a-z/]/g, ""));
-          const hasDrug = headerTerms.some((column) => /^(?:antibiotic|antimicrobial|drug|agent|name)$/.test(column));
-          const hasInterpretation = headerTerms.some((column) => /^(?:result|interpretation|susc|sir|sensitive|susceptible|resistant|s\/i\/r)$/.test(column));
-          const hasMic = headerTerms.some((column) => /^(?:mic|minimuminhibitoryconcentration|concentration)$/.test(column));
-          return hasDrug && (hasInterpretation || hasMic) || /^(?:antibiotic|antimicrobial|drug|agent).*(?:mic|interpretation|susceptibility|s\/i\/r|sir)/i.test(line);
-        };
         const isMicrobiologyReport = isMicrobiologyTitle(report.title)
           || !isImagingMicroTitle(report.title) && report.lines.some((line) =>
             /^(?:culture(?:\s+results?|\s+(?:and|&)\s+(?:sensitivities?|susceptibilit(?:y|ies)))?|microbiology|gram\s+stain|organism(?:\s+#?\d+)?|quantity|antimicrobial\s+(?:susceptibilit(?:y|ies)|sensitivities?)|antibiotics?\s+(?:susceptibilit(?:y|ies)|sensitivities?)|drug\s+susceptibilit(?:y|ies)|antibiogram|ast(?:\s+results?)?|susceptibilit(?:y|ies)(?:\s+(?:results?|testing|profile|panel))?|sensitivities?(?:\s+(?:results?|testing|profile|panel))?)\s*:/i.test(line)
             || isSusceptibilityHeader(line));
-        const interpretationPattern = /\b(susceptible\s+dose[- ]+dependent|dose[- ]+dependent|non[- ]?susceptible|not\s+susceptible|susceptible|sensitive|intermediate|resistant|sdd|sus|susc|inter|res|ns|[SIR])\b/i;
         const parseSusceptibility = (line) => {
           const clean = line.replace(/^[|;,]+|[|;,]+$/g, "").replace(/\s+/g, " ").trim();
           if (!clean || isSusceptibilityHeader(clean) || /^(?:antibiotic|antimicrobial|drug|organism|interpretation|mic|minimum inhibitory concentration)\b/i.test(clean)) return null;
@@ -3251,7 +3343,7 @@ html[data-theme="dark"] .epic-wild.has {
               }
             }
           }
-          const matches = [...clean.matchAll(new RegExp(interpretationPattern.source, "gi"))];
+          const matches = [...clean.matchAll(susceptibilityInterpretationPattern)];
           const interpretationMatch = matches.find((match) => normalizeInterpretation(match[1]));
           if (!interpretationMatch) return null;
           const interpretation = normalizeInterpretation(interpretationMatch[1]);
@@ -3261,7 +3353,7 @@ html[data-theme="dark"] .epic-wild.has {
             .replace(/[()[\]]/g, " ")
             .replace(/\s+/g, " ")
             .trim();
-          const micMatch = remainder.match(new RegExp(`(^|\\s)(${micPattern.source})(?=\\s|$)`, "i"));
+          const micMatch = remainder.match(susceptibilityMicCapturePattern);
           const mic = micMatch?.[2] || "";
           const antibiotic = remainder
             .replace(micMatch?.[0] || "", " ")
@@ -3353,12 +3445,14 @@ html[data-theme="dark"] .epic-wild.has {
           ? [...new Set(microbiology.length ? microbiology : pertinent)]
           : [...new Set(impressions.length ? impressions : findings.length ? findings.filter((line) => keyFindingPattern.test(line)) : pertinent)];
         const tableOrganisms = new Set(susceptibility.map((result) => result.organism.toLocaleLowerCase().replace(/\s+/g, " ").trim()).filter(Boolean));
-        const normalizedSelected = selected.filter((line, index) => {
+        const selectedSeen = new Set();
+        const normalizedSelected = selected.filter((line) => {
           const normalized = line.toLocaleLowerCase().replace(/\s+/g, " ").trim();
           const representedInTable = susceptibility.length
             && (susceptibilitySourceLines.has(line) || tableOrganisms.has(normalized));
-          return !representedInTable && selected.findIndex((candidate) =>
-            candidate.toLocaleLowerCase().replace(/\s+/g, " ").trim() === normalized) === index;
+          if (representedInTable || selectedSeen.has(normalized)) return false;
+          selectedSeen.add(normalized);
+          return true;
         });
         const rawText = report.lines.filter((line) => !isFormattingDivider(line) && !metadataLine.test(line)
           && !(susceptibility.length && susceptibilitySourceLines.has(line))
@@ -3380,8 +3474,9 @@ html[data-theme="dark"] .epic-wild.has {
     function applyEmrLabs(card) {
       const paste = card.querySelector("[data-emr-labs]");
       const status = card.querySelector("[data-lab-status]");
-      const { parsed, unrecognized } = parseEmrLabs(paste.value);
+      const { parsed, referenceRanges, unrecognized } = window.parseEmrLabs(paste.value);
       card._unrecognizedLabs = unrecognized;
+      card._labReferenceRanges = referenceRanges;
       if (!parsed.size) {
         status.textContent = unrecognized.length
           ? `Added ${unrecognized.length} additional lab result${unrecognized.length === 1 ? "" : "s"} below the fishbones.`
@@ -3873,7 +3968,7 @@ html[data-theme="dark"] .epic-wild.has {
     preRoundsPatients.addEventListener("input", (event) => {
       const card = event.target.closest(".pre-rounds-patient-form");
       if (event.target.matches("[data-emr-labs]")) {
-        applyEmrLabs(card);
+        window.applyEmrLabs(card);
         return;
       }
       renderPreRounds();
@@ -3888,6 +3983,8 @@ html[data-theme="dark"] .epic-wild.has {
         });
         card.querySelector("[data-lab-status]").textContent = "";
         card._unrecognizedLabs = [];
+        card._pasted = {};
+        card._labReferenceRanges = new Map();
         renderPreRounds();
         return;
       }
@@ -3931,6 +4028,22 @@ html[data-theme="dark"] .epic-wild.has {
       preRoundsPatients.append(patient);
       renderPreRounds();
       preRoundsPatients.lastElementChild.querySelector('[data-field="name"]').focus();
+    });
+    document.getElementById("apply-pre-rounds-lab-aliases").addEventListener("click", () => {
+      const status = document.getElementById("pre-rounds-lab-alias-status");
+      const { aliases, errors } = parseCustomLabAliases(document.getElementById("pre-rounds-lab-aliases").value);
+      if (errors.length) {
+        status.textContent = errors.join(" ");
+        status.style.color = "var(--danger, #b42318)";
+        return;
+      }
+      customEmrLabAliases.clear();
+      aliases.forEach((field, alias) => customEmrLabAliases.set(alias, field));
+      status.textContent = `${aliases.size} custom alias${aliases.size === 1 ? "" : "es"} applied.`;
+      status.style.color = "var(--brand-green)";
+      preRoundsPatients.querySelectorAll(".pre-rounds-patient-form").forEach((card) => {
+        if (card.querySelector("[data-emr-labs]").value.trim()) window.applyEmrLabs(card);
+      });
     });
     preRoundsPreviewList.addEventListener("click", (event) => {
       const button = event.target.closest("[data-copy-patient]");
@@ -6807,10 +6920,16 @@ window.ROS_LIB = (function () {
   var RNG = { na: [135, 145], k: [3.5, 5.1], cl: [98, 107], hco3: [22, 29], bun: [7, 20], cr: [0.6, 1.3], gluc: [70, 140], ca: [8.5, 10.5], mg: [1.6, 2.6], po4: [2.5, 4.5], wbc: [4, 11], hgb: [12, 17.5], hct: [36, 52], plts: [150, 450] };
   function flag(input) {
     var f = input.dataset.field, v = input.value.trim(), s = '';
+    var sourceRange = null;
     if (VIT[f]) s = VIT[f](v);
-    else if (RNG[f]) { var n = parseFloat(v.replace(/^[<>]=?/, '')); if (!isNaN(n)) s = n > RNG[f][1] ? 'hi' : n < RNG[f][0] ? 'lo' : ''; }
+    else {
+      var card = input.closest('.pre-rounds-patient-form');
+      sourceRange = card && card._labReferenceRanges && card._labReferenceRanges.get(f);
+      var range = sourceRange || RNG[f];
+      if (range) s = window.preRoundsLabRangeFlag(v, range);
+    }
     if (s) input.dataset.flag = s; else delete input.dataset.flag;
-    input.title = s ? (s === 'hi' ? 'Above' : 'Below') + ' a typical adult range (form highlight only; not shown on the sheet)' : '';
+    input.title = s ? (s === 'hi' ? 'Above' : 'Below') + (sourceRange ? ' the source-provided reference range' : ' a typical adult range') + ' (form highlight only; not shown on the sheet)' : '';
   }
   var COLS = { name: 'pr-name', room: 'pr-room', 'primary-dx': 'pr-dx', temp: 'pr-vital', hr: 'pr-vital', rr: 'pr-vital', bp: 'pr-vital', o2: 'pr-vital' };
   function decorateCard(card) {
@@ -6883,7 +7002,7 @@ window.ROS_LIB = (function () {
     cards.slice(1).forEach(function (c) { c.remove(); });
     var first = list.firstElementChild;
     $$('input, textarea', first).forEach(function (f) { f.value = ''; f.style.height = ''; });
-    first._unrecognizedLabs = []; first._pasted = {}; $('[data-lab-status]', first).textContent = '';
+    first._unrecognizedLabs = []; first._pasted = {}; first._labReferenceRanges = new Map(); $('[data-lab-status]', first).textContent = '';
     renderPreRounds();
   });
   new MutationObserver(function () {
