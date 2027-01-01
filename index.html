@@ -935,8 +935,9 @@
       .editor-head { flex-wrap: wrap; padding-left: 14px; padding-right: 14px; }
       .editor-tools { width: 100%; justify-content: space-between; }
       .editor-form { padding-left: 14px; padding-right: 14px; }
-      .pre-rounds-field.pr-name { grid-column: 1 / -1; }
-      .pre-rounds-field.pr-room, .pre-rounds-field.pr-dx, .pre-rounds-field.pr-vital { grid-column: span 5; }
+      .pre-rounds-field.pr-name, .pre-rounds-field.pr-dx { grid-column: span 4; }
+      .pre-rounds-field.pr-room { grid-column: span 2; }
+      .pre-rounds-field.pr-vital { grid-column: span 2; }
       .pre-rounds-lab-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .pre-rounds-patient-tabs { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
       .an-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); }
@@ -1422,9 +1423,9 @@ html[data-theme="dark"] #pre-rounds-panel .pre-rounds-sheet { border-color: #aeb
 
 @media (max-width: 1099px) { #pre-rounds-panel .pre-rounds-layout { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
-  #pre-rounds-panel .pre-rounds-field.pr-name { grid-column: 1 / -1; }
-  #pre-rounds-panel .pre-rounds-field.pr-room, #pre-rounds-panel .pre-rounds-field.pr-dx { grid-column: span 5; }
-  #pre-rounds-panel .pre-rounds-field.pr-vital { grid-column: span 5; }
+  #pre-rounds-panel .pre-rounds-field.pr-name, #pre-rounds-panel .pre-rounds-field.pr-dx { grid-column: span 4; }
+  #pre-rounds-panel .pre-rounds-field.pr-room, #pre-rounds-panel .pre-rounds-field.pr-vital { grid-column: span 2; }
+  #pre-rounds-panel .pre-rounds-fields { column-gap: 6px; }
   #pre-rounds-panel .pre-rounds-lab-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #pre-rounds-panel .pre-rounds-patient-tabs { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
 }
@@ -2102,6 +2103,10 @@ html[data-theme="dark"] .epic-wild.has {
     max-height: none;
     margin-top: 10px;
   }
+}
+@media screen and (max-width: 480px) {
+  #pre-rounds-panel .pre-rounds-fields { column-gap: 4px; }
+  #pre-rounds-panel .pre-rounds-field input { padding: 5px 4px; font-size: 12px; }
 }
 </style>
 </head>
