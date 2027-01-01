@@ -37,6 +37,20 @@ const imagingParserSource = extractBetween(
 );
 const parseImagingMicro = new Function(`${imagingParserSource}\nreturn parseImagingMicro;`)();
 
+test("pre-rounds template marks identity and vital fields for compact grid layout", () => {
+  const templateStart = html.indexOf('<template id="pre-rounds-patient-template">');
+  const templateEnd = html.indexOf("</template>", templateStart);
+  const template = html.slice(templateStart, templateEnd);
+
+  assert.match(template, /class="pre-rounds-field pr-name"><label>Name/);
+  assert.match(template, /class="pre-rounds-field pr-room"><label>Room #/);
+  assert.match(template, /class="pre-rounds-field pr-dx"><label>Primary Dx/);
+  assert.equal((template.match(/class="pre-rounds-field pr-vital"/g) || []).length, 5);
+  assert.match(html, /#pre-rounds-panel \.pre-rounds-field\.pr-name \{ grid-column: 1 \/ span 4; \}/);
+  assert.match(html, /#pre-rounds-panel \.pre-rounds-field\.pr-room \{ grid-column: 5 \/ span 2; \}/);
+  assert.match(html, /#pre-rounds-panel \.pre-rounds-field\.pr-dx \{ grid-column: 7 \/ span 4; \}/);
+});
+
 test("parses standard lab results and source reference ranges", () => {
   const result = labs.parseEmrLabs([
     "Sodium: 129 mmol/L (135 - 145)",

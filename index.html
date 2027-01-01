@@ -593,9 +593,9 @@
     .pre-rounds-patient-heading h3 { margin: 0; font-size: 16px; }
     .pre-rounds-fields { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px 10px; }
     .pre-rounds-field, .pre-rounds-field--wide, .pre-rounds-labs, .pr-section { grid-column: 1 / -1; min-width: 0; }
-    .pre-rounds-field.pr-name { grid-column: span 4; }
-    .pre-rounds-field.pr-room { grid-column: span 2; }
-    .pre-rounds-field.pr-dx { grid-column: span 4; }
+    .pre-rounds-field.pr-name { grid-column: 1 / span 4; }
+    .pre-rounds-field.pr-room { grid-column: 5 / span 2; }
+    .pre-rounds-field.pr-dx { grid-column: 7 / span 4; }
     .pre-rounds-field.pr-vital { grid-column: span 2; }
     .pr-section { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
     .pr-section::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -935,8 +935,9 @@
       .editor-head { flex-wrap: wrap; padding-left: 14px; padding-right: 14px; }
       .editor-tools { width: 100%; justify-content: space-between; }
       .editor-form { padding-left: 14px; padding-right: 14px; }
-      .pre-rounds-field.pr-name, .pre-rounds-field.pr-dx { grid-column: span 4; }
-      .pre-rounds-field.pr-room { grid-column: span 2; }
+      .pre-rounds-field.pr-name { grid-column: 1 / span 4; }
+      .pre-rounds-field.pr-room { grid-column: 5 / span 2; }
+      .pre-rounds-field.pr-dx { grid-column: 7 / span 4; }
       .pre-rounds-field.pr-vital { grid-column: span 2; }
       .pre-rounds-lab-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .pre-rounds-patient-tabs { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
@@ -1386,9 +1387,9 @@ html[data-theme="dark"] .epic-seg button[aria-pressed="true"] { color: #0f172a; 
 #pre-rounds-panel .pre-rounds-patient-heading h3 { font-size: 16px; }
 #pre-rounds-panel .pre-rounds-fields { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 8px 10px; }
 #pre-rounds-panel .pre-rounds-field, #pre-rounds-panel .pre-rounds-field--wide, #pre-rounds-panel .pre-rounds-labs, .pr-section { grid-column: 1 / -1; }
-#pre-rounds-panel .pre-rounds-field.pr-name { grid-column: span 4; }
-#pre-rounds-panel .pre-rounds-field.pr-room { grid-column: span 2; }
-#pre-rounds-panel .pre-rounds-field.pr-dx { grid-column: span 4; }
+#pre-rounds-panel .pre-rounds-field.pr-name { grid-column: 1 / span 4; }
+#pre-rounds-panel .pre-rounds-field.pr-room { grid-column: 5 / span 2; }
+#pre-rounds-panel .pre-rounds-field.pr-dx { grid-column: 7 / span 4; }
 #pre-rounds-panel .pre-rounds-field.pr-vital { grid-column: span 2; }
 .pr-section { display: flex; align-items: center; gap: 10px; margin: 10px 0 0; color: var(--muted); font-size: 11px; font-weight: 800; letter-spacing: .09em; text-transform: uppercase; }
 .pr-section::after { content: ""; flex: 1; height: 1px; background: var(--line); }
@@ -1423,8 +1424,10 @@ html[data-theme="dark"] #pre-rounds-panel .pre-rounds-sheet { border-color: #aeb
 
 @media (max-width: 1099px) { #pre-rounds-panel .pre-rounds-layout { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
-  #pre-rounds-panel .pre-rounds-field.pr-name, #pre-rounds-panel .pre-rounds-field.pr-dx { grid-column: span 4; }
-  #pre-rounds-panel .pre-rounds-field.pr-room, #pre-rounds-panel .pre-rounds-field.pr-vital { grid-column: span 2; }
+  #pre-rounds-panel .pre-rounds-field.pr-name { grid-column: 1 / span 4; }
+  #pre-rounds-panel .pre-rounds-field.pr-room { grid-column: 5 / span 2; }
+  #pre-rounds-panel .pre-rounds-field.pr-dx { grid-column: 7 / span 4; }
+  #pre-rounds-panel .pre-rounds-field.pr-vital { grid-column: span 2; }
   #pre-rounds-panel .pre-rounds-fields { column-gap: 6px; }
   #pre-rounds-panel .pre-rounds-lab-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   #pre-rounds-panel .pre-rounds-patient-tabs { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
@@ -2328,15 +2331,15 @@ html[data-theme="dark"] .epic-wild.has {
           <button class="quiet-button" type="button" data-remove-patient>Remove</button>
         </div>
         <div class="pre-rounds-fields">
-          <div class="pre-rounds-field"><label>Name<input data-field="name" autocomplete="off"></label></div>
-          <div class="pre-rounds-field"><label>Room #<input data-field="room" autocomplete="off"></label></div>
-          <div class="pre-rounds-field"><label>Primary Dx<input data-field="primary-dx" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-name"><label>Name<input data-field="name" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-room"><label>Room #<input data-field="room" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-dx"><label>Primary Dx<input data-field="primary-dx" autocomplete="off"></label></div>
           <div class="pre-rounds-field pre-rounds-field--wide"><label>Subjective<textarea data-field="subjective" rows="2"></textarea></label></div>
-          <div class="pre-rounds-field"><label>Temp<input data-field="temp" autocomplete="off"></label></div>
-          <div class="pre-rounds-field"><label>HR<input data-field="hr" autocomplete="off"></label></div>
-          <div class="pre-rounds-field"><label>RR<input data-field="rr" autocomplete="off"></label></div>
-          <div class="pre-rounds-field"><label>BP<input data-field="bp" autocomplete="off"></label></div>
-          <div class="pre-rounds-field"><label>SpO2<input data-field="o2" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-vital"><label>Temp<input data-field="temp" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-vital"><label>HR<input data-field="hr" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-vital"><label>RR<input data-field="rr" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-vital"><label>BP<input data-field="bp" autocomplete="off"></label></div>
+          <div class="pre-rounds-field pr-vital"><label>SpO2<input data-field="o2" autocomplete="off"></label></div>
           <fieldset class="pre-rounds-labs">
             <legend>Labs</legend>
             <div class="pre-rounds-field pre-rounds-field--wide">
