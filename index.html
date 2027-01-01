@@ -2327,6 +2327,68 @@ html[data-theme="dark"] .epic-wild.has {
 
   <main class="page workspace-panel" id="anes-panel" role="tabpanel" aria-labelledby="anes-tab" tabindex="0" hidden></main>
   <script>
+    window.EXAM_NOTE_FORMAT = (() => {
+      const acronyms = {
+        "NC/AT": "normocephalic and atraumatic", PERRLA: "pupils equal, round, and reactive to light and accommodation",
+        PERRL: "pupils equal, round, and reactive to light", EOMI: "extraocular movements intact",
+        EOMs: "extraocular movements", EOM: "extraocular movements", NAD: "no acute distress",
+        JVD: "jugular venous distention", JVP: "jugular venous pressure", RRR: "regular rate and rhythm",
+        CTAB: "clear to auscultation bilaterally", CTA: "clear to auscultation", ROM: "range of motion",
+        CVA: "costovertebral angle", TMs: "tympanic membranes", TM: "tympanic membrane",
+        WNL: "within normal limits", SOB: "shortness of breath", LAD: "lymphadenopathy",
+        RUQ: "right upper quadrant", LUQ: "left upper quadrant", RLQ: "right lower quadrant",
+        LLQ: "left lower quadrant", HEENT: "head, ears, eyes, nose, and throat",
+        DTRs: "deep tendon reflexes", DTR: "deep tendon reflex", "NT/ND": "nontender and nondistended",
+        NT: "nontender", ND: "nondistended", NABS: "normoactive bowel sounds", BS: "bowel sounds",
+        HSM: "hepatosplenomegaly", CNs: "cranial nerves", CN: "cranial nerve", SI: "suicidal ideation",
+        HI: "homicidal ideation", AVH: "auditory and visual hallucinations", "A&O": "alert and oriented",
+        AAO: "alert and oriented", S1: "first heart sound", S2: "second heart sound",
+        S3: "third heart sound", S4: "fourth heart sound", BLE: "bilateral lower extremities",
+        BUE: "bilateral upper extremities", RUE: "right upper extremity", LUE: "left upper extremity",
+        RLE: "right lower extremity", LLE: "left lower extremity", LE: "lower extremity",
+        UE: "upper extremity", SLR: "straight leg raise", MRG: "murmurs, rubs, or gallops",
+        PND: "paroxysmal nocturnal dyspnea", "N/V/D": "nausea, vomiting, and diarrhea",
+        "N/V": "nausea and vomiting", "F/C": "fever and chills", HA: "headache",
+        LOC: "loss of consciousness", CP: "chest pain", DOE: "dyspnea on exertion",
+        URI: "upper respiratory infection", UTI: "urinary tract infection",
+        GERD: "gastroesophageal reflux disease", BRBPR: "bright red blood per rectum",
+        SOBOE: "shortness of breath on exertion", FH: "family history", ABD: "abdominal"
+      };
+      const acronymTokens = Object.keys(acronyms)
+        .sort((a, b) => b.length - a.length)
+        .map((value) => value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+        .join("|");
+      const acronymPattern = new RegExp(`(^|[^A-Za-z0-9])(${acronymTokens})(?![A-Za-z0-9])`, "g");
+      const acronymListPattern = new RegExp(`\\b(${acronymTokens})(?:\\s*,\\s*(${acronymTokens}))+\\b`, "g");
+      const acronymParenthetical = /\s+\([A-Z][A-Z0-9]*(?:[/-][A-Z0-9]+)*(?:\s*(?:,|&|and)\s*[A-Z][A-Z0-9]*(?:[/-][A-Z0-9]+)*)*\)/g;
+      const sectionLabels = {
+        "head, ears, eyes, nose, and throat": "HEENT",
+        "mental status examination": "Mental Status",
+        "neurological": "Neurologic"
+      };
+
+      function normalizeText(value) {
+        let text = String(value || "").replace(acronymParenthetical, "");
+        text = text.replace(acronymListPattern, (list) => list.replace(/\s*,\s*/g, ". "));
+        text = text.replace(acronymPattern, (match, prefix, acronym) => prefix + acronyms[acronym]);
+        text = text.replace(/\s+/g, " ").replace(/\s+([,.;])/g, "$1").replace(/,\s*,/g, ",").replace(/^[\s,;]+/, "").trim();
+        if (!text) return "";
+        text = text.replace(/([.!?]\s+)([a-z])/g, (match, punctuation, firstLetter) => punctuation + firstLetter.toUpperCase());
+        text = text.charAt(0).toUpperCase() + text.slice(1);
+        return /[.!?]$/.test(text) ? text : text + ".";
+      }
+
+      function render(sections) {
+        const lines = sections
+          .map(({ label, value }) => ({ label: sectionLabels[label.toLowerCase()] || label, value: normalizeText(value) }))
+          .filter((section) => section.value)
+          .map((section) => `${section.label}: ${section.value}`);
+        return lines.length ? `PHYSICAL EXAMINATION\n${lines.join("\n")}` : "";
+      }
+
+      return { normalizeText, render };
+    })();
+
     const toolTabs = [...document.querySelectorAll(".tool-tab")];
 
     function activateToolTab(tab, moveFocus = false) {
@@ -4398,26 +4460,19 @@ html[data-theme="dark"] .epic-wild.has {
     }
 
     function buildNote() {
-      const lines = [];
-
-      lines.push("PHYSICAL EXAMINATION");
-
-      const findings = systems
-        .map((system) => ({ label: system.label, value: getSystemFindings(system) }))
-        .filter((system) => system.value);
-      if (findings.length) {
-        for (const finding of findings) lines.push(`${finding.label}: ${finding.value}`);
-      }
+      const sections = systems.map((system) => ({ label: system.label, value: getSystemFindings(system) }));
       const mentalStatusFindings = mseComponents
         .map((component) => ({ label: component.label, value: getMseComponentFindings(component) }))
         .filter((field) => field.value);
       const otherMentalStatusFindings = $("#finding-mental-status").value.trim();
       if (otherMentalStatusFindings) mentalStatusFindings.push({ label: "Other findings", value: otherMentalStatusFindings });
       if (mentalStatusFindings.length) {
-        lines.push("", "MENTAL STATUS EXAMINATION");
-        for (const finding of mentalStatusFindings) lines.push(`${finding.label}: ${finding.value}`);
+        sections.push({
+          label: "Mental Status",
+          value: mentalStatusFindings.map((finding) => `${finding.label}: ${finding.value}`).join("; ")
+        });
       }
-      return lines.join("\n");
+      return window.EXAM_NOTE_FORMAT.render(sections);
     }
 
     function positionFindingDetailEditor(button) {
@@ -5750,7 +5805,7 @@ mse-jud.m-jud|Judgment not impaired`;
   var $ = function (s, r) { return (r || document).querySelector(s); };
   var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
   var make = function (tag, cls, text) { var n = document.createElement(tag); if (cls) n.className = cls; if (text != null) n.textContent = text; return n; };
-  var HEADER = 'PHYSICAL EXAMINATION';
+  var NOTE_FORMAT = window.EXAM_NOTE_FORMAT;
 
   /* ---------- state ---------- */
   var state = {};
@@ -5766,30 +5821,7 @@ mse-jud.m-jud|Judgment not impaired`;
     if (a.length < 3) return a.join(' and ');
     return a.slice(0, -1).join(', ') + ', and ' + a[a.length - 1];
   }
-  var ACR = {
-    'NC/AT': 'normocephalic and atraumatic', PERRLA: 'pupils equal, round, and reactive to light and accommodation', PERRL: 'pupils equal, round, and reactive to light',
-    EOMI: 'extraocular movements intact', EOMs: 'extraocular movements', EOM: 'extraocular movements', NAD: 'no acute distress', JVD: 'jugular venous distention', JVP: 'jugular venous pressure',
-    RRR: 'regular rate and rhythm', CTAB: 'clear to auscultation bilaterally', CTA: 'clear to auscultation', ROM: 'range of motion', CVA: 'costovertebral angle',
-    TMs: 'tympanic membranes', TM: 'tympanic membrane', WNL: 'within normal limits', SOB: 'shortness of breath', LAD: 'lymphadenopathy',
-    RUQ: 'right upper quadrant', LUQ: 'left upper quadrant', RLQ: 'right lower quadrant', LLQ: 'left lower quadrant', HEENT: 'head, ears, eyes, nose, and throat',
-    DTRs: 'deep tendon reflexes', DTR: 'deep tendon reflex', 'NT/ND': 'nontender and nondistended', NT: 'nontender', ND: 'nondistended', NABS: 'normoactive bowel sounds', BS: 'bowel sounds',
-    HSM: 'hepatosplenomegaly', CNs: 'cranial nerves', CN: 'cranial nerve', SI: 'suicidal ideation', HI: 'homicidal ideation', AVH: 'auditory and visual hallucinations',
-    'A&O': 'alert and oriented', AAO: 'alert and oriented', S1: 'first heart sound', S2: 'second heart sound', S3: 'third heart sound', S4: 'fourth heart sound',
-    BLE: 'bilateral lower extremities', BUE: 'bilateral upper extremities', RUE: 'right upper extremity', LUE: 'left upper extremity', RLE: 'right lower extremity', LLE: 'left lower extremity',
-    LE: 'lower extremity', UE: 'upper extremity', SLR: 'straight leg raise', MRG: 'murmurs, rubs, or gallops',
-    PND: 'paroxysmal nocturnal dyspnea', 'N/V': 'nausea and vomiting', 'N/V/D': 'nausea, vomiting, and diarrhea', 'F/C': 'fever and chills', HA: 'headache', LOC: 'loss of consciousness',
-    CP: 'chest pain', DOE: 'dyspnea on exertion', URI: 'upper respiratory infection', UTI: 'urinary tract infection', GERD: 'gastroesophageal reflux disease', BRBPR: 'bright red blood per rectum',
-    SOBOE: 'shortness of breath on exertion', FH: 'family history', ABD: 'abdominal'
-  };
-  var ACR_RE = new RegExp('(^|[^A-Za-z0-9])(' + Object.keys(ACR).sort(function (a, b) { return b.length - a.length; }).map(function (k) { return k.replace(/[\/&]/g, '\\$&'); }).join('|') + ')(?![A-Za-z0-9])', 'g');
-  function expand(s) { return s.replace(ACR_RE, function (m, pre, a) { return pre + ACR[a]; }); }
-  function tidy(s) {
-    s = expand(s);
-    s = s.replace(/\s+/g, ' ').replace(/\s+([,.;])/g, '$1').replace(/,\s*,/g, ',').replace(/^[\s,;]+/, '').trim();
-    if (!s) return '';
-    s = s.charAt(0).toUpperCase() + s.slice(1);
-    return /[.!?]$/.test(s) ? s : s + '.';
-  }
+  function tidy(s) { return NOTE_FORMAT.normalizeText(s); }
   function fill(f, vals) {
     var txt = f.t.replace(/\{(\w+)\}/g, function (m, k) {
       var spec = f.s.filter(function (x) { return x.k === k; })[0];
@@ -5812,20 +5844,43 @@ mse-jud.m-jud|Judgment not impaired`;
     if (n) parts.push(n);
     return parts.join(' ');
   }
-  function systemText(s) { return s.e.map(function (e) { return elementText(e, s); }).filter(Boolean).join(' '); }
+  var normalSummaries = {
+    general: 'Well-appearing, well-nourished, alert, and oriented.',
+    heent: 'Normocephalic and atraumatic; pupils equal, round, and reactive to light; extraocular movements intact; mucous membranes moist.',
+    neck: 'Supple with full range of motion; no lymphadenopathy or jugular venous distention.',
+    cv: 'Regular rate and rhythm; no murmurs, rubs, or gallops.',
+    resp: 'Normal respiratory effort; clear to auscultation bilaterally.',
+    abd: 'Soft, non-tender, and non-distended; no guarding, rebound, or organomegaly.',
+    msk: 'Normal range of motion; no deformity or tenderness.',
+    skin: 'Warm, dry, and intact; no rash.',
+    neuro: 'Alert and oriented; cranial nerves intact; strength and sensation intact; gait normal.',
+    mse: 'Well-groomed and cooperative; normal speech, mood, and affect; linear thought process; no suicidal or homicidal ideation, delusions, or hallucinations; alert and oriented with intact cognition, insight, and judgment.'
+  };
+  function isAllNormal(s) {
+    return s.e.length > 0 && s.e.every(function (e) {
+      var x = st(s, e);
+      return x.normal && !Object.keys(x.sel).length && !Object.keys(x.neg).length && !x.note.trim();
+    });
+  }
+  function systemText(s) {
+    if (isAllNormal(s) && normalSummaries[s.id]) return tidy(normalSummaries[s.id]);
+    return s.e.map(function (e) { return elementText(e, s); }).filter(Boolean).join(' ');
+  }
   function blocks() {
     var o = [];
     L.sys.forEach(function (s) {
-      if (s.lines) {
+      if (s.lines && !isAllNormal(s)) {
         var ls = s.e.map(function (e) { var t = elementText(e, s); return t ? e.l.replace(/ \(.*\)$/, '') + ': ' + t : ''; }).filter(Boolean);
-        if (ls.length) o.push(s.l + ': ' + ls.join(' '));
-      } else { var t = systemText(s); if (t) o.push(s.l + ': ' + t); }
+        if (ls.length) o.push({ label: s.l, value: ls.join('; ') });
+      } else {
+        var t = systemText(s);
+        if (t) o.push({ label: s.l, value: t });
+      }
     });
     return o;
   }
   function getText() {
-    var b = blocks();
-    return b.length ? HEADER + '\n' + b.join('\n') : '';
+    return NOTE_FORMAT.render(blocks());
   }
   var wildCount = function (t) { return (t.match(/\*\*\*/g) || []).length; };
 
@@ -6049,7 +6104,10 @@ mse-jud.m-jud|Judgment not impaired`;
         v[d.k] = arr;
         rerender(s, e, sel(d)); break;
       case 'sysnormal':
-        s.e.forEach(function (el) { var q = st(s, el); if (!el.f.some(function (f) { return q.sel[f.id]; })) q.normal = true; });
+        s.e.forEach(function (el) {
+          var q = st(s, el);
+          if (!Object.keys(q.sel).length && !Object.keys(q.neg).length && !q.note.trim()) q.normal = true;
+        });
         s.e.forEach(function (el) { rerender(s, el); }); break;
       case 'sysclear':
         s.e.forEach(function (el) { state[key(s, el)] = blank(); });
@@ -6077,7 +6135,10 @@ mse-jud.m-jud|Judgment not impaired`;
   }
   allNormalB.addEventListener('click', function () {
     L.sys.forEach(function (s) {
-      s.e.forEach(function (el) { var q = st(s, el); if (!el.f.some(function (f) { return q.sel[f.id]; })) q.normal = true; });
+      s.e.forEach(function (el) {
+        var q = st(s, el);
+        if (!Object.keys(q.sel).length && !Object.keys(q.neg).length && !q.note.trim()) q.normal = true;
+      });
       s.e.forEach(function (el) { rerender(s, el); });
     });
   });
