@@ -421,7 +421,7 @@
     html[data-theme="dark"] .finding-detail-accept { color: #86efac; }
     html[data-theme="dark"] .finding-detail-reject { color: #fca5a5; }
 
-    /* Live preview (docked on >= 1400px, floating below) */
+    /* Live preview floats at the lower right in Exam Note and ROS */
     #exam-note-panel .preview, #ros-panel .preview {
       position: fixed;
       z-index: 50;
@@ -907,19 +907,7 @@
       }
     }
     @media (min-width: 1400px) {
-      #exam-note-panel .workspace, #ros-panel .workspace { grid-template-columns: 180px minmax(0, 1fr) 380px; }
-      #ros-panel.epic-on .workspace { grid-template-columns: 180px minmax(0, 1fr) 610px; }
-      #exam-note-panel .preview, #ros-panel .preview {
-        position: sticky;
-        top: calc(var(--tabs-h) + 14px);
-        right: auto;
-        bottom: auto;
-        z-index: auto;
-        width: auto;
-        max-height: calc(100vh - var(--tabs-h) - 28px);
-        box-shadow: none;
-        border-color: var(--line);
-      }
+      #exam-note-panel .workspace, #ros-panel .workspace { grid-template-columns: 180px minmax(0, 1fr); }
     }
     @media (max-width: 1100px) {
       #exam-note-panel .workspace, #ros-panel .workspace { grid-template-columns: 160px minmax(0, 1fr); gap: 10px; }
@@ -942,7 +930,7 @@
       .system-link .system-state, .rail-heading p, .rail-foot { display: none; }
       .editor, .preview { width: 100%; max-width: none; }
       #system-fields, #ros-system-fields { grid-template-columns: 1fr; }
-      #exam-note-panel .preview, #ros-panel .preview { right: 8px; bottom: 8px; width: calc(100vw - 16px); max-height: 50vh; }
+      #exam-note-panel .preview, #ros-panel .preview { right: 8px; bottom: 8px; width: min(400px, calc(100vw - 16px)); max-height: 50vh; }
       .editor-head { flex-wrap: wrap; padding-left: 14px; padding-right: 14px; }
       .editor-tools { width: 100%; justify-content: space-between; }
       .editor-form { padding-left: 14px; padding-right: 14px; }
@@ -1152,13 +1140,9 @@ html[data-theme="dark"] .pre-rounds-sheet > table > tbody > tr:first-child th { 
 .quick-count { min-width: 5.5em; color: var(--muted); font-size: 12px; }
 .quick-hint { flex: 1 1 100%; margin: 0; color: var(--muted); font-size: 12px; line-height: 1.45; }
 
-/* ---------- Wide screens: dock the live preview as a third column instead of floating over the form ---------- */
+/* ---------- Wide screens: keep the live preview floating over the form ---------- */
 @media (min-width: 1400px) {
-  #exam-note-panel .workspace, #ros-panel .workspace { grid-template-columns: 180px minmax(0, 1fr) 380px; }
-  #exam-note-panel .preview, #ros-panel .preview {
-    position: sticky; top: calc(var(--tabs-h) + 14px); right: auto; bottom: auto; z-index: auto;
-    width: auto; max-width: none; max-height: calc(100vh - var(--tabs-h) - 28px);
-  }
+  #exam-note-panel .workspace, #ros-panel .workspace { grid-template-columns: 180px minmax(0, 1fr); }
 }
 
 /* ---------- Touch devices: bigger targets ---------- */
@@ -1260,9 +1244,6 @@ button:focus-visible, input:focus-visible, textarea:focus-visible, summary:focus
 .finding-detail-editor { border: 1px solid var(--accent); box-shadow: 4px 4px 0 rgba(15, 23, 42, .22); }
 @media (max-width: 1399.98px) {
   #exam-note-panel .preview, #ros-panel .preview { border-color: var(--accent); box-shadow: 5px 5px 0 rgba(15, 23, 42, .18); }
-}
-@media (min-width: 1400px) {
-  #exam-note-panel .preview, #ros-panel .preview { box-shadow: none; border-color: var(--line); }
 }
 
 
@@ -1366,8 +1347,7 @@ html[data-theme="dark"] .epic-seg button[aria-pressed="true"] { color: #0f172a; 
 #ros-panel.epic-on #ros-note-output { font-size: 12px; }
 #ros-panel.epic-on .preview { width: min(640px, calc(100vw - 28px)); }
 @media (min-width: 1400px) {
-  #ros-panel.epic-on .workspace { grid-template-columns: 180px minmax(0, 1fr) 610px; }
-  #ros-panel.epic-on .preview { width: auto; }
+  #ros-panel.epic-on .workspace { grid-template-columns: 180px minmax(0, 1fr); }
 }
 
 /* ---------- Pre-Rounds: modern layout (sharp, theme-aware) ---------- */
@@ -1787,12 +1767,6 @@ html[data-theme="dark"] .an-labgrid input[data-flag="lo"] { color: #93c5fd; back
     grid-template-columns: minmax(0, 1fr);
   }
   #exam-note-panel .rail, #ros-panel .rail { position: static; }
-  #exam-note-panel .preview, #ros-panel .preview {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    max-height: none;
-  }
   .encounter-bar { grid-template-columns: minmax(0, 1fr); }
   .encounter-tag { justify-self: start; }
   #exam-note-panel > .encounter-bar, #ros-panel > .encounter-bar,
@@ -2113,14 +2087,6 @@ html[data-theme="dark"] .epic-wild.has {
   #exam-note-panel .system-link .system-state, #ros-panel .system-link .system-state,
   #exam-note-panel .rail-heading p, #ros-panel .rail-heading p,
   #exam-note-panel .rail-foot, #ros-panel .rail-foot { display: none; }
-  #exam-note-panel .preview, #ros-panel .preview {
-    position: relative;
-    inset: auto;
-    width: 100%;
-    max-width: none;
-    max-height: none;
-    margin-top: 10px;
-  }
 }
 @media screen and (max-width: 480px) {
   #pre-rounds-panel .pre-rounds-fields { column-gap: 4px; }

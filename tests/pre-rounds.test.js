@@ -48,6 +48,21 @@ const imagingParserSource = extractBetween(
 );
 const parseImagingMicro = new Function(`${imagingParserSource}\nreturn parseImagingMicro;`)();
 
+test("Exam and ROS note previews remain floating at the lower right", () => {
+  const floatingPreviewRule = html.match(/#exam-note-panel \.preview, #ros-panel \.preview \{([^}]+)\}/);
+
+  assert.ok(floatingPreviewRule);
+  assert.match(floatingPreviewRule[1], /position:\s*fixed/);
+  assert.match(floatingPreviewRule[1], /right:\s*14px/);
+  assert.match(floatingPreviewRule[1], /bottom:\s*14px/);
+  assert.doesNotMatch(
+    html,
+    /#exam-note-panel \.preview,\s*#ros-panel \.preview\s*\{[^}]*position:\s*(?:sticky|relative)/
+  );
+  assert.doesNotMatch(html, /grid-template-columns:\s*180px minmax\(0, 1fr\) (?:380px|610px)/);
+  assert.match(html, /#exam-note-panel:not\(\[hidden\]\) \.preview,\s*#ros-panel:not\(\[hidden\]\) \.preview \{ position: static;/);
+});
+
 test("pre-rounds template marks identity and vital fields for compact grid layout", () => {
   const templateStart = html.indexOf('<template id="pre-rounds-patient-template">');
   const templateEnd = html.indexOf("</template>", templateStart);
