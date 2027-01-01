@@ -661,6 +661,15 @@
     .pre-rounds-sheet .pre-rounds-subjective-checklist-item { display: flex; align-items: center; gap: 4px; white-space: nowrap; }
     .pre-rounds-sheet .pre-rounds-subjective-checkbox { flex: 0 0 auto; font-size: 14px; line-height: 1; }
     .pre-rounds-sheet .pre-rounds-imaging-result + .pre-rounds-imaging-result { margin-top: 4px; padding-top: 4px; border-top: 1px solid #aebdce; }
+    .pre-rounds-sheet .pre-rounds-urinalysis { margin-top: 3px; }
+    .pre-rounds-sheet .pre-rounds-urinalysis table { width: 100%; margin-top: 2px; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
+    .pre-rounds-sheet .pre-rounds-urinalysis th,
+    .pre-rounds-sheet .pre-rounds-urinalysis td { padding: 2px 4px; border: 1px solid #c3cfdb; text-align: left; overflow-wrap: anywhere; }
+    .pre-rounds-sheet .pre-rounds-urinalysis th { background: #f1f5f9; }
+    .pre-rounds-sheet .pre-rounds-urinalysis th:first-child, .pre-rounds-sheet .pre-rounds-urinalysis td:first-child { width: 32%; }
+    .pre-rounds-sheet .pre-rounds-urinalysis th:nth-child(2), .pre-rounds-sheet .pre-rounds-urinalysis td:nth-child(2) { width: 22%; }
+    .pre-rounds-sheet .pre-rounds-urinalysis th:nth-child(3), .pre-rounds-sheet .pre-rounds-urinalysis td:nth-child(3) { width: 18%; }
+    .pre-rounds-sheet .pre-rounds-urinalysis th:last-child, .pre-rounds-sheet .pre-rounds-urinalysis td:last-child { width: 28%; }
     .pre-rounds-sheet .pre-rounds-susceptibility { margin-top: 3px; }
     .pre-rounds-sheet .pre-rounds-susceptibility table { width: 100%; margin-top: 2px; border-collapse: collapse; table-layout: fixed; font-size: 9px; }
     .pre-rounds-sheet .pre-rounds-susceptibility th,
@@ -1036,6 +1045,8 @@
       .pre-rounds-sheet .pre-rounds-subjective-checkbox { font-size: 9pt; }
       .pre-rounds-sheet .pre-rounds-susceptibility table { width: 100%; max-width: 100%; table-layout: fixed; font-size: 6pt; }
       .pre-rounds-sheet .pre-rounds-susceptibility th, .pre-rounds-sheet .pre-rounds-susceptibility td { min-width: 0; max-width: none; padding: 1pt 2pt; white-space: normal; overflow-wrap: anywhere; }
+      .pre-rounds-sheet .pre-rounds-urinalysis table { font-size: 6pt; }
+      .pre-rounds-sheet .pre-rounds-urinalysis th, .pre-rounds-sheet .pre-rounds-urinalysis td { min-width: 0; max-width: none; padding: 1pt 2pt; }
 
       /* Anesthesia Plan print: 1 complete sheet per page */
       #anes-panel > .encounter-bar, #anes-panel > .an-intro, #anes-panel .an-input,
@@ -3233,6 +3244,52 @@ html[data-theme="dark"] .epic-wild.has {
       return /\b(?:urinalysis|urine\s+(?:analysis|dipstick|microscopy|microscopic(?:\s+examination?)?)|ua)\b/i.test(title);
     }
 
+    function parseUrinalysisRows(lines, title) {
+      const rows = [];
+      const unparsed = [];
+      const titledUrinalysis = isUrinalysisTitle(title);
+      const knownTestName = /^(?:glucose|protein|bilirubin|urobilinogen|pH|blood|ketones?|nitrite|leukocytes?|leukocyte\s+esterase|clarity|specific\s+gravity|color|appearance|wbc|rbc|bacteria|epithelial\s+cells|casts|mucus|crystals)\b/i;
+      const resultPattern = /\b(?:not detected|light yellow|dark yellow|negative|positive|trace|small|moderate|large|clear|cloudy|turbid|yellow|amber|straw|colorless|normal|absent|present|none)\b|(?:[<>]=?\s*)?-?\d+(?:\.\d+)?(?:\s*[-–]\s*-?\d+(?:\.\d+)?)?(?:\s*\+)?(?:\s+[HL])?/i;
+      const unitPattern = /\s+((?:[A-Za-zµμ]+\/[A-Za-zµμ]+)|\/(?:hpf|lpf))\s*$/i;
+      const trailingRangePattern = /\s+(-?\d+(?:\.\d+)?\s*(?:-|–|—|\bto\b|\bthrough\b)\s*-?\d+(?:\.\d+)?)\s*$/i;
+
+      for (const line of lines) {
+        const clean = line.trim().replace(/\s+/g, " ");
+        if (!clean || clean.toLocaleLowerCase() === String(title || "").toLocaleLowerCase()
+          || /^(?:date|collection date|specimen|status)\s*:/i.test(clean)) continue;
+        const referenceMatch = clean.match(/\bref(?:erence(?:\s+range)?)?\s*:\s*(.*)$/i);
+        let resultLine = referenceMatch ? clean.slice(0, referenceMatch.index).trim() : clean;
+        let referenceRange = referenceMatch ? referenceMatch[1].trim() : "";
+        if (!referenceMatch) {
+          const trailingRange = resultLine.match(trailingRangePattern);
+          if (trailingRange) {
+            referenceRange = trailingRange[1].trim();
+            resultLine = resultLine.slice(0, trailingRange.index).trim();
+          }
+        }
+        const resultMatch = resultLine.match(resultPattern);
+        if (!resultMatch || resultMatch.index === 0) {
+          unparsed.push(clean);
+          continue;
+        }
+        const test = resultLine.slice(0, resultMatch.index).replace(/[:=]\s*$/, "").trim();
+        const isUrinalysisTest = titledUrinalysis || /-iq\b/i.test(test) || knownTestName.test(test);
+        if (!isUrinalysisTest || !test) {
+          unparsed.push(clean);
+          continue;
+        }
+        let result = resultLine.slice(resultMatch.index).trim();
+        let unit = "";
+        const unitMatch = result.match(unitPattern);
+        if (unitMatch) {
+          unit = unitMatch[1];
+          result = result.slice(0, unitMatch.index).trim();
+        }
+        rows.push({ test, result, unit, referenceRange });
+      }
+      return { rows, unparsed };
+    }
+
     function isMicrobiologyTitle(title) {
       const normalized = title.replace(/[^a-z0-9]/gi, "").toLocaleUpperCase();
       return /\b(?:microbiology|antimicrobial\s+(?:susceptibility|sensitivity)|sensitivity|antibiogram|culture|gram\s+stain|MRSA|VRE|C\s*\.?\s*diff(?:icile)?|stool\s+op|ova\s+and\s+parasite|GI\s+panel|GI\s+PCR|GI\s+pathogen|RVP|respiratory.*panel|respiratory\s+PCR|COVID|flu(?:enza)?|RSV|H\.?\s*pylori|legionella|pneumoniae|PCR|NAAT)\b/i.test(title)
@@ -3505,16 +3562,18 @@ html[data-theme="dark"] .epic-wild.has {
         const rawText = report.lines.filter((line) => !isFormattingDivider(line) && !metadataLine.test(line)
           && !(susceptibility.length && susceptibilitySourceLines.has(line))
           && (!report.title || line.toLocaleLowerCase() !== report.title.toLocaleLowerCase())).join("\n");
-        const urinalysisReport = isUrinalysisTitle(report.title || report.lines[0] || "");
-        const summary = urinalysisReport ? rawText : normalizedSelected.join(" ");
+        const urinalysis = parseUrinalysisRows(report.lines, report.title);
+        const urinalysisReport = isUrinalysisTitle(report.title || report.lines[0] || "") || urinalysis.rows.length > 0;
+        const summary = urinalysisReport ? urinalysis.unparsed.join("\n") : normalizedSelected.join(" ");
         return {
-          title: report.title,
+          title: report.title || (urinalysisReport ? "Urinalysis" : ""),
           date: report.date,
-          summary: summary || rawText,
+          summary: urinalysisReport ? summary : summary || rawText,
           susceptibility,
+          urinalysis: urinalysisReport ? urinalysis.rows : [],
           usedRawFallback: !urinalysisReport && !summary && Boolean(rawText),
-          includedUnparsedText: urinalysisReport || !summary && Boolean(rawText),
-          recognized: selected.length > 0 || susceptibility.length > 0 || urinalysisReport && Boolean(rawText)
+          includedUnparsedText: urinalysisReport ? Boolean(urinalysis.unparsed.length) : !summary && Boolean(rawText),
+          recognized: selected.length > 0 || susceptibility.length > 0 || urinalysisReport && Boolean(urinalysis.rows.length || rawText)
         };
       }).filter((report) => report.title || report.date || report.summary);
     }
@@ -3834,6 +3893,32 @@ html[data-theme="dark"] .epic-wild.has {
         const heading = document.createElement("strong");
         heading.textContent = [report.title, report.date].filter(Boolean).join(" · ") || "Imaging / Micro result";
         item.append(heading);
+        if (report.urinalysis.length) {
+          const urinalysis = document.createElement("div");
+          urinalysis.className = "pre-rounds-urinalysis";
+          const results = document.createElement("table");
+          const header = results.insertRow();
+          for (const label of ["Test", "Result", "Units", "Reference range"]) {
+            const cell = document.createElement("th");
+            cell.scope = "col";
+            cell.textContent = label;
+            header.append(cell);
+          }
+          for (const urinalysisResult of report.urinalysis) {
+            const row = results.insertRow();
+            for (const value of [
+              urinalysisResult.test,
+              urinalysisResult.result,
+              urinalysisResult.unit,
+              urinalysisResult.referenceRange
+            ]) {
+              const cell = row.insertCell();
+              cell.textContent = value;
+            }
+          }
+          urinalysis.append(results);
+          item.append(urinalysis);
+        }
         if (report.summary) {
           const summary = document.createElement("div");
           if (report.includedUnparsedText || report.usedRawFallback) summary.style.whiteSpace = "pre-wrap";

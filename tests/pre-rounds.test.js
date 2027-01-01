@@ -126,13 +126,80 @@ test("preserves full urinalysis text", () => {
     "Leukocyte esterase: 2+",
     "Nitrite: Negative",
     "WBC: 20-50 /hpf",
-    "Bacteria: Moderate"
+    "Bacteria: Moderate",
+    "Microscopic comment: Rare amorphous material."
   ].join("\n"));
 
   assert.equal(report.title, "Urinalysis");
   assert.equal(report.recognized, true);
-  assert.match(report.summary, /Leukocyte esterase: 2\+/);
-  assert.match(report.summary, /WBC: 20-50 \/hpf/);
+  assert.equal(report.urinalysis.length, 4);
+  assert.deepEqual(
+    report.urinalysis.map(({ test, result, unit }) => [test, result, unit]),
+    [
+      ["Leukocyte esterase", "2+", ""],
+      ["Nitrite", "Negative", ""],
+      ["WBC", "20-50", "/hpf"],
+      ["Bacteria", "Moderate", ""]
+    ]
+  );
+  assert.match(report.summary, /Rare amorphous material/);
+});
+
+test("formats instrument urinalysis rows and reference ranges as table data", () => {
+  const [report] = parseImagingMicro([
+    " GLUCOSE-iQ                          Negative     mg/dL       Ref: Negative",
+    " PROTEIN-iQ                          Negative     mg/dL       Ref: Negative",
+    " BILIRUBIN-iQ                        Negative                 Ref: Negative",
+    " UROBILINOGEN-iQ                         <2.0     mg/dL          Ref: < 2.0",
+    " pH-iQ                                    5.5                     5.0 - 8.0",
+    " BLOOD-iQ                            Negative                 Ref: Negative",
+    " KETONE-iQ                                 40 H   mg/dL       Ref: Negative",
+    " NITRITE-iQ                          Negative                 Ref: Negative",
+    " LEUKOCYTES-iQ                       Negative     Leu/uL      Ref: Negative",
+    " CLARITY-iQ                             Clear                    Ref: Clear",
+    " SPECIFIC GRAVITY-iQ                    1.019                 1.005 - 1.030",
+    " COLOR-iQ                              Yellow                 Ref: <=Yellow"
+  ].join("\n"));
+
+  assert.equal(report.title, "Urinalysis");
+  assert.equal(report.urinalysis.length, 12);
+  assert.deepEqual(report.urinalysis[0], {
+    test: "GLUCOSE-iQ",
+    result: "Negative",
+    unit: "mg/dL",
+    referenceRange: "Negative"
+  });
+  assert.deepEqual(report.urinalysis[3], {
+    test: "UROBILINOGEN-iQ",
+    result: "<2.0",
+    unit: "mg/dL",
+    referenceRange: "< 2.0"
+  });
+  assert.deepEqual(report.urinalysis[4], {
+    test: "pH-iQ",
+    result: "5.5",
+    unit: "",
+    referenceRange: "5.0 - 8.0"
+  });
+  assert.deepEqual(report.urinalysis[6], {
+    test: "KETONE-iQ",
+    result: "40 H",
+    unit: "mg/dL",
+    referenceRange: "Negative"
+  });
+  assert.deepEqual(report.urinalysis[10], {
+    test: "SPECIFIC GRAVITY-iQ",
+    result: "1.019",
+    unit: "",
+    referenceRange: "1.005 - 1.030"
+  });
+  assert.equal(report.urinalysis[8].unit, "Leu/uL");
+  assert.deepEqual(report.urinalysis[11], {
+    test: "COLOR-iQ",
+    result: "Yellow",
+    unit: "",
+    referenceRange: "<=Yellow"
+  });
 });
 
 test("summarizes imaging and suppresses case-insensitive duplicate findings", () => {
