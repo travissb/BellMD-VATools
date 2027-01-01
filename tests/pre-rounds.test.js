@@ -31,6 +31,17 @@ const createLabParser = new Function(
 );
 const labs = createLabParser(labFields, () => false, {});
 
+const progressSource = extractBetween(
+  "    const preRoundsProgressSections = [",
+  "    const emrLabAliases = new Map(["
+);
+const createProgress = new Function(
+  "preRoundsLabFields",
+  "preRoundsFieldValue",
+  `${progressSource}\nreturn preRoundsSectionProgress;`
+);
+const getPreRoundsProgress = createProgress(labFields, (card, field) => card[field] || "");
+
 const imagingParserSource = extractBetween(
   "    const imagingTitlePrefixes = [",
   "    function applyEmrLabs(card)"
@@ -49,6 +60,15 @@ test("pre-rounds template marks identity and vital fields for compact grid layou
   assert.match(html, /#pre-rounds-panel \.pre-rounds-field\.pr-name \{ grid-column: 1 \/ span 4; \}/);
   assert.match(html, /#pre-rounds-panel \.pre-rounds-field\.pr-room \{ grid-column: 5 \/ span 2; \}/);
   assert.match(html, /#pre-rounds-panel \.pre-rounds-field\.pr-dx \{ grid-column: 7 \/ span 4; \}/);
+});
+
+test("patient selector progress marks the sections that actually contain data", () => {
+  const sections = getPreRoundsProgress({ room: "12", hgb: "13.2", assessment: "Monitor overnight." });
+
+  assert.deepEqual(
+    sections.filter((section) => section.complete).map((section) => section.label),
+    ["Room", "Labs", "Assessment & Plan"]
+  );
 });
 
 test("parses standard lab results and source reference ranges", () => {

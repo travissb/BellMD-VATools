@@ -576,9 +576,11 @@
     .pr-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
     .pr-tab-room { flex: 0 0 auto; padding: 0 5px; font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); }
     .pr-tab-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; font-weight: 400; }
-    .pr-tab-bar { display: flex; gap: 2px; margin-top: 3px; }
-    .pr-tab-bar i { flex: 1; height: 3px; background: var(--line); }
+    .pr-tab-progress { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+    .pr-tab-bar { display: flex; flex: 1 1 auto; gap: 2px; min-width: 0; }
+    .pr-tab-bar i { flex: 1; height: 5px; background: var(--line); }
     .pr-tab-bar i.on { background: var(--brand-green); }
+    .pr-tab-progress-count { flex: 0 0 auto; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 
     .pre-rounds-patients { display: grid; padding: 0 14px 14px; }
     .pre-rounds-lab-settings { margin: 0 0 14px; padding: 9px 12px; border: 1px solid var(--line); background: var(--surface-head); }
@@ -1376,9 +1378,11 @@ html[data-theme="dark"] .epic-seg button[aria-pressed="true"] { color: #0f172a; 
 .pr-tab-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; font-weight: 700; }
 .pr-tab-room { flex: 0 0 auto; padding: 0 5px; font-size: 11px; font-weight: 700; color: var(--accent); border: 1px solid var(--accent); }
 .pr-tab-meta { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--muted); font-size: 11px; font-weight: 400; }
-.pr-tab-bar { display: flex; gap: 2px; margin-top: 3px; }
-.pr-tab-bar i { flex: 1; height: 3px; background: var(--line); }
+.pr-tab-progress { display: flex; align-items: center; gap: 7px; margin-top: 3px; }
+.pr-tab-bar { display: flex; flex: 1 1 auto; gap: 2px; min-width: 0; }
+.pr-tab-bar i { flex: 1; height: 5px; background: var(--line); }
 .pr-tab-bar i.on { background: var(--brand-green, #16a34a); }
+.pr-tab-progress-count { flex: 0 0 auto; color: var(--muted); font-size: 10px; font-variant-numeric: tabular-nums; }
 
 /* form */
 #pre-rounds-panel .pre-rounds-patients { padding: 0 14px 14px; }
@@ -2974,6 +2978,20 @@ html[data-theme="dark"] .epic-wild.has {
       return card.querySelector(`[data-field="${field}"]`).value.trim();
     }
 
+    const preRoundsProgressSections = [
+      ["Name", ["name"]], ["Room", ["room"]], ["Primary diagnosis", ["primary-dx"]],
+      ["Subjective", ["subjective"]], ["Vitals", ["temp", "hr", "rr", "bp", "o2"]],
+      ["Labs", preRoundsLabFields.map(([, field]) => field)], ["Imaging / Micro", ["imaging"]],
+      ["Assessment & Plan", ["assessment"]], ["To Dos", ["todos"]]
+    ];
+
+    function preRoundsSectionProgress(card) {
+      return preRoundsProgressSections.map(([label, fields]) => ({
+        label,
+        complete: fields.some((field) => preRoundsFieldValue(card, field))
+      }));
+    }
+
     const emrLabAliases = new Map([
       ["sodium", "na"], ["na", "na"], ["na+", "na"],
       ["potassium", "k"], ["k", "k"], ["k+", "k"],
@@ -3929,7 +3947,41 @@ html[data-theme="dark"] .epic-wild.has {
         tab.setAttribute("aria-controls", patientId);
         tab.setAttribute("aria-selected", String(selected));
         tab.tabIndex = selected ? 0 : -1;
-        tab.textContent = patientName || (room ? `${patientLabel} · Room ${room}` : patientLabel);
+        tab.replaceChildren();
+        const top = document.createElement("span");
+        top.className = "pr-tab-top";
+        const name = document.createElement("span");
+        name.className = "pr-tab-name";
+        name.textContent = patientName || patientLabel;
+        top.append(name);
+        if (room) {
+          const roomLabel = document.createElement("span");
+          roomLabel.className = "pr-tab-room";
+          roomLabel.textContent = `Rm ${room}`;
+          top.append(roomLabel);
+        }
+        const diagnosis = document.createElement("span");
+        diagnosis.className = "pr-tab-meta";
+        diagnosis.textContent = preRoundsFieldValue(card, "primary-dx") || "No diagnosis yet";
+        const sections = preRoundsSectionProgress(card);
+        const completedSections = sections.filter((section) => section.complete).length;
+        const progress = document.createElement("span");
+        progress.className = "pr-tab-progress";
+        const progressBar = document.createElement("span");
+        progressBar.className = "pr-tab-bar";
+        progressBar.setAttribute("aria-hidden", "true");
+        sections.forEach((section) => {
+          const segment = document.createElement("i");
+          if (section.complete) segment.className = "on";
+          segment.title = `${section.label}: ${section.complete ? "filled" : "empty"}`;
+          progressBar.append(segment);
+        });
+        const progressCount = document.createElement("span");
+        progressCount.className = "pr-tab-progress-count";
+        progressCount.textContent = `${completedSections}/${sections.length}`;
+        progress.append(progressBar, progressCount);
+        tab.append(top, diagnosis, progress);
+        tab.setAttribute("aria-label", `${patientName || patientLabel}${room ? `, room ${room}` : ""}, ${completedSections} of ${sections.length} sections filled`);
         card.id = patientId;
         card.setAttribute("role", "tabpanel");
         card.setAttribute("aria-labelledby", `${patientId}-tab`);
@@ -6988,25 +7040,10 @@ window.ROS_LIB = (function () {
     $$('[data-field]', card).forEach(function (i) { if (i.matches('input')) flag(i); });
     var rm = $('[data-remove-patient]', card); rm.textContent = list.children.length === 1 ? 'Clear form' : 'Remove patient';
   }
-  var FILLED = [['name'], ['room'], ['primary-dx'], ['subjective'], ['temp', 'hr', 'rr', 'bp', 'o2'], ['na', 'k', 'cl', 'hco3', 'bun', 'cr', 'gluc', 'ca', 'mg', 'po4', 'wbc', 'hgb', 'hct', 'plts'], ['imaging'], ['assessment'], ['todos']];
   var val = function (card, f) { var e = card.querySelector('[data-field="' + f + '"]'); return e ? e.value.trim() : ''; };
   function decorate() {
     var cards = $$('.pre-rounds-patient-form', list);
     cards.forEach(decorateCard);
-    cards.forEach(function (card, i) {
-      var tab = tabs.children[i]; if (!tab) return;
-      var done = FILLED.filter(function (g) { return g.some(function (f) { return val(card, f); }); }).length;
-      var name = val(card, 'name'), room = val(card, 'room'), dx = val(card, 'primary-dx');
-      tab.replaceChildren();
-      var top = make('span', 'pr-tab-top');
-      top.append(make('span', 'pr-tab-name', name || 'Patient ' + (i + 1)));
-      if (room) top.append(make('span', 'pr-tab-room', 'Rm ' + room));
-      tab.append(top, make('span', 'pr-tab-meta', dx || 'No diagnosis yet'));
-      var bar = make('span', 'pr-tab-bar'); bar.setAttribute('aria-hidden', 'true');
-      for (var k = 0; k < FILLED.length; k++) bar.append(make('i', k < done ? 'on' : ''));
-      tab.append(bar);
-      tab.setAttribute('aria-label', (name || 'Patient ' + (i + 1)) + (room ? ', room ' + room : '') + ', ' + done + ' of ' + FILLED.length + ' sections filled');
-    });
     $$('.pre-rounds-sheet-wrap', preview).forEach(function (w, i) {
       var a = $('.pre-rounds-sheet-actions', w), card = cards[i]; if (!a || !card) return;
       var lbl = make('span', 'pr-sheet-label'); lbl.append(make('strong', '', 'Patient ' + (i + 1)), document.createTextNode(val(card, 'name') ? ' · ' + val(card, 'name') : ''));
